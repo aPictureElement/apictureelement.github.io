@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Meet Shivansh, the creator behind a collection of logic puzzles, board games, and interactive experiments built around curiosity and problem-solving.">
+    <title>About | Shivansh</title>
+
+    <!-- Shared site theme and components -->
+    <link rel="stylesheet" href="css/theme.css">
+    <link rel="stylesheet" href="css/components.css">
+    <script src="js/theme.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: var(--font-sans);
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .page {
+            width: min(calc(100% - 40px), 1100px);
+            margin: 0 auto;
+            padding: 100px 0 72px;
+        }
+
+        .hero {
+            max-width: 850px;
+            margin: 20px 0 76px;
+        }
+
+        .eyebrow {
+            margin: 0 0 18px;
+            color: var(--color-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0 0 26px;
+            color: var(--color-text);
+            font-family: var(--font-display);
+            font-size: clamp(3.2rem, 7vw, 6rem);
+            font-weight: 800;
+            line-height: 0.94;
+            letter-spacing: -0.055em;
+        }
+
+        .hero .lead {
+            max-width: 700px;
+            margin: 0;
+            color: var(--color-text-muted);
+            font-size: clamp(1.08rem, 2vw, 1.25rem);
+            line-height: 1.7;
+        }
+
+        .hero .lead strong {
+            color: var(--color-text);
+            font-weight: 700;
+        }
+
+        .hero-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 28px;
+            color: var(--color-primary);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .hero-note::before {
+            content: "";
+            width: 28px;
+            height: 2px;
+            background: var(--color-accent);
+        }
+
+        .section {
+            margin-bottom: 76px;
+            scroll-margin-top: 88px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .section-number {
+            flex: 0 0 auto;
+            color: var(--color-primary);
+            font-size: 0.8rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: var(--color-text);
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+        }
+
+        .story-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(250px, 0.75fr);
+            gap: 48px;
+            align-items: start;
+        }
+
+        .story-copy p {
+            margin: 0 0 17px;
+            color: var(--color-text-muted);
+            font-size: 1.04rem;
+            line-height: 1.75;
+        }
+
+        .story-copy p:last-child {
+            margin-bottom: 0;
+        }
+
+        .story-copy strong {
+            color: var(--color-text);
+            font-weight: 700;
+        }
+
+        .aside-note {
+            padding: 28px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+        }
+
+        .aside-note .note-label {
+            display: block;
+            margin-bottom: 15px;
+            color: var(--color-primary);
+            font-size: 0.74rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .aside-note p {
+            margin: 0;
+            color: var(--color-text);
+            font-family: var(--font-display);
+            font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.035em;
+        }
+
+        .interest-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .interest-card {
+            min-height: 220px;
+            padding: 26px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .interest-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--color-border-strong);
+            box-shadow: 0 12px 28px var(--color-shadow);
+        }
+
+        .interest-index {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            margin-bottom: 30px;
+            border-radius: 11px;
+            background: var(--color-accent-light);
+            color: var(--color-primary);
+            font-size: 0.82rem;
+            font-weight: 800;
+        }
+
+        .interest-card h3 {
+            margin: 0 0 10px;
+            color: var(--color-text);
+            font-family: var(--font-display);
+            font-size: 1.28rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .interest-card p {
+            margin: 0;
+            color: var(--color-text-muted);
+            font-size: 0.96rem;
+            line-height: 1.65;
+        }
+
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .explore-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            padding: 21px 23px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 13px;
+            color: var(--color-text);
+            text-decoration: none;
+            transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .explore-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--color-border-strong);
+            box-shadow: 0 8px 22px var(--color-shadow);
+        }
+
+        .explore-card span:first-child {
+            display: block;
+            min-width: 0;
+        }
+
+        .explore-title {
+            display: block;
+            margin-bottom: 4px;
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .explore-description {
+            display: block;
+            color: var(--color-text-muted);
+            font-size: 0.88rem;
+            line-height: 1.45;
+        }
+
+        .explore-arrow {
+            flex: 0 0 auto;
+            color: var(--color-primary);
+            font-size: 1.25rem;
+            font-weight: 700;
+            transition: transform 0.2s ease;
+        }
+
+        .explore-card:hover .explore-arrow {
+            transform: translateX(4px);
+        }
+
+        .contact-section {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 30px;
+            padding: clamp(28px, 5vw, 60px);
+            background: var(--color-background-dark);
+            border-radius: 20px;
+            color: var(--color-text-light);
+            scroll-margin-top: 88px;
+        }
+
+        .contact-copy .eyebrow {
+            margin-bottom: 13px;
+            color: var(--color-accent);
+        }
+
+        .contact-copy h2 {
+            margin: 0 0 12px;
+            color: var(--color-text-light);
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 4.5vw, 3.2rem);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.045em;
+        }
+
+        .contact-copy p:last-child {
+            max-width: 590px;
+            margin: 0;
+            color: var(--color-text-light);
+            opacity: 0.82;
+            font-size: 1rem;
+            line-height: 1.65;
+        }
+
+        .contact-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 0 20px;
+            border: 1px solid var(--color-accent);
+            border-radius: 9px;
+            background: var(--color-accent);
+            color: var(--color-background-dark);
+            font: inherit;
+            font-size: 0.94rem;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .contact-button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+
+        .contact-actions {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 20px;
+        }
+
+        .contact-button-secondary {
+            border-color: var(--color-text-light);
+            background: transparent;
+            color: var(--color-text-light);
+        }
+
+        .contact-button:focus-visible,
+        .explore-card:focus-visible {
+            outline: 3px solid var(--color-focus);
+            outline-offset: 4px;
+        }
+
+
+        @media (max-width: 760px) {
+            .contact-actions {
+                justify-content: flex-start;
+            }
+
+            .page {
+                width: calc(100% - 30px);
+                padding-top: 84px;
+            }
+
+            .hero {
+                margin-bottom: 60px;
+            }
+
+            .story-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .interest-grid {
+                grid-template-columns: 1fr;
+                gap: 13px;
+            }
+
+            .interest-card {
+                min-height: 0;
+                padding: 23px;
+            }
+
+            .interest-index {
+                margin-bottom: 20px;
+            }
+
+            .section {
+                margin-bottom: 60px;
+            }
+
+            .contact-section {
+                grid-template-columns: 1fr;
+                align-items: start;
+            }
+
+            .contact-button {
+                justify-self: start;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page {
+                width: calc(100% - 24px);
+                padding: 78px 0 48px;
+            }
+
+            .hero h1 {
+                font-size: clamp(3rem, 13vw, 4rem);
+            }
+
+            .explore-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .explore-card {
+                padding: 18px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: 0.01ms !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Shared navigation: populated by components.js -->
+    <div id="site-menu"></div>
+
+    <main class="page">
+        <header class="hero">
+            <p class="eyebrow">About the creator</p>
+            <h1>Hi, I'm<br>Shivansh.</h1>
+            <p class="lead">
+                I make <strong>puzzles, board games, and interactive experiences</strong>
+                that bring together curiosity, logic, and the satisfaction of figuring
+                something out.
+            </p>
+            <span class="hero-note">Logically creative</span>
+        </header>
+
+        <section class="section" aria-labelledby="my-approach-heading">
+            <div class="section-heading">
+                <span class="section-number">01</span>
+                <h2 id="my-approach-heading">A little about what I do</h2>
+            </div>
+
+            <div class="story-grid">
+                <div class="story-copy">
+                    <p>
+                        I'm drawn to ideas that make you pause, look at a problem from
+                        another angle, and try a different approach. That curiosity is
+                        what leads me to create things people can solve, play, and explore.
+                    </p>
+                    <p>
+                        My work moves between <strong>logic puzzles, wordplay, tabletop
+                        games, and small interactive projects</strong>. Some are quick
+                        challenges; others ask you to spot a pattern, plan a few moves
+                        ahead, or connect clues that don't seem related at first.
+                    </p>
+                    <p>
+                        I enjoy taking an idea from its rough first version to something
+                        clear and enjoyable to use. That means experimenting with rules,
+                        testing how things play, and refining the details until the
+                        experience feels right.
+                    </p>
+                </div>
+
+                <aside class="aside-note">
+                    <span class="note-label">The idea behind this site</span>
+                    <p>A place for curious minds, clever challenges, and playful problem-solving.</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="interests-heading">
+            <div class="section-heading">
+                <span class="section-number">02</span>
+                <h2 id="interests-heading">Things I like making</h2>
+            </div>
+
+            <div class="interest-grid">
+                <article class="interest-card">
+                    <span class="interest-index">01</span>
+                    <h3>Puzzles</h3>
+                    <p>
+                        Logic, number, and word puzzles that reward observation,
+                        deduction, and a fresh way of thinking.
+                    </p>
+                </article>
+
+                <article class="interest-card">
+                    <span class="interest-index">02</span>
+                    <h3>Games</h3>
+                    <p>
+                        Tabletop and digital games built around strategy, patterns,
+                        decisions, and interesting player interactions.
+                    </p>
+                </article>
+
+                <article class="interest-card">
+                    <span class="interest-index">03</span>
+                    <h3>Interactive experiments</h3>
+                    <p>
+                        Small web-based experiences that turn an idea into something
+                        you can try for yourself.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="explore-heading">
+            <div class="section-heading">
+                <span class="section-number">03</span>
+                <h2 id="explore-heading">Explore the site</h2>
+            </div>
+
+            <div class="explore-grid">
+                <a class="explore-card" href="/projects/">
+                    <span>
+                        <span class="explore-title">Projects &amp; Games</span>
+                        <span class="explore-description">Board games, number games, and interactive projects.</span>
+                    </span>
+                    <span class="explore-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="explore-card" href="/puzzles/instagram/">
+                    <span>
+                        <span class="explore-title">Puzzles</span>
+                        <span class="explore-description">A collection of brainteasers and logic challenges.</span>
+                    </span>
+                    <span class="explore-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="explore-card" href="/projects/prime-time/">
+                    <span>
+                        <span class="explore-title">Prime Time</span>
+                        <span class="explore-description">A strategic board game built around number theory.</span>
+                    </span>
+                    <span class="explore-arrow" aria-hidden="true">→</span>
+                </a>
+
+                <a class="explore-card" href="/projects/crack-the-code/">
+                    <span>
+                        <span class="explore-title">Crack the Code</span>
+                        <span class="explore-description">Use numerical clues to uncover a secret code.</span>
+                    </span>
+                    <span class="explore-arrow" aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="contact-section" id="contact" aria-labelledby="contact-heading">
+            <div class="contact-copy">
+                <p class="eyebrow">Get in touch</p>
+                <h2 id="contact-heading">Have something in mind?</h2>
+                <p>
+                    Have feedback, a puzzle idea, or a project you'd like to discuss?
+                    Send me a message. I'm always glad to hear from fellow puzzle and
+                    game enthusiasts.
+                </p>
+            </div>
+            <div class="contact-actions">
+                <a class="contact-button" href="mailto:shivansh314@outlook.com">
+                    Email<span aria-hidden="true">↗</span>
+                </a>
+                <a class="contact-button contact-button-secondary"
+                   href="https://www.instagram.com/pocket.puzzles/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Message on Instagram <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Shared footer: populated by components.js -->
+    <div id="site-footer"></div>
+
+    <!-- The shared component loader adds the existing menu and footer. -->
+    <script src="js/components.js" type="module"></script>
+</body>
+</html>

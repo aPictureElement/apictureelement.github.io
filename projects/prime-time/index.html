@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prime Time — Board Game Case Study</title>
+    <link rel="stylesheet" href="../../css/theme.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <script src="../../js/theme.js"></script>
+    <style>
+        :root {
+            --bg: var(--color-background);
+            --surface: var(--color-surface);
+            --surface2: var(--color-accent-light);
+            --text: var(--color-text);
+            --muted: var(--color-text-muted);
+            --dark: var(--color-background-dark);
+            --accent: var(--color-primary);
+            --accent-light: var(--color-accent-light);
+            --border: var(--color-border);
+            --shadow: 0 18px 50px var(--color-shadow);
+            --radius: 18px
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html {
+            scroll-behavior: auto
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            line-height: 1.6
+        }
+
+        a {
+            color: inherit
+        }
+
+        img {
+            max-width: 100%;
+            display: block
+        }
+
+        /* Shared website navigation is provided by components.css/components.js. */
+
+
+        /* =========================================================
+           PRIME PAGE SECTION TABS
+           ========================================================= */
+        .page-sidebar {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            bottom: 0;
+            width: 220px;
+            padding: 30px 18px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            z-index: 1000;
+        }
+
+        .page-sidebar-title {
+            display: block;
+            margin: 0 0 24px 10px;
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 2px;
+        }
+
+        .page-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .page-tabs a {
+            display: block;
+            padding: 11px 12px;
+            border-radius: 9px;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 650;
+        }
+
+        .page-tabs a:hover,
+        .page-tabs a[aria-current="location"] {
+            background: var(--surface2);
+            color: var(--accent);
+        }
+
+        main {
+            padding-top: 132px
+        }
+
+        section[id] {
+            scroll-margin-top: 145px;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 40px));
+            margin: auto
+        }
+
+        section {
+            padding: 100px 0
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 850;
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        h1,
+        h2,
+        h3 {
+            line-height: 1.08;
+            margin-top: 0
+        }
+
+        h1 {
+            font-size: clamp(48px, 8vw, 92px);
+            letter-spacing: -4px;
+            margin-bottom: 22px
+        }
+
+        h2 {
+            font-size: clamp(34px, 5vw, 54px);
+            letter-spacing: -2px;
+            margin-bottom: 20px
+        }
+
+        h3 {
+            font-size: 22px
+        }
+
+        .lead {
+            max-width: 680px;
+            color: var(--muted);
+            font-size: 19px
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 20px;
+            border-radius: 999px;
+            background: var(--color-background-dark);
+            color: var(--color-text-light);
+            text-decoration: none;
+            font-weight: 750
+        }
+
+        .button:hover {
+            background: var(--accent)
+        }
+
+        .button.secondary {
+            background: transparent;
+            color: var(--dark);
+            border: 1px solid var(--border)
+        }
+
+        .hero {
+            min-height: calc(100vh - 132px);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            gap: 70px;
+            padding-top: 70px;
+            padding-bottom: 70px
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px
+        }
+
+        .hero-visual {
+            min-height: 520px;
+            border-radius: 28px;
+            background: radial-gradient(circle at 30% 25%, #e4dcf2 0 9%, transparent 10%), radial-gradient(circle at 75% 70%, #d8d0e9 0 12%, transparent 13%), linear-gradient(145deg, #332f3e, #6d5b9b);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            place-items: center
+        }
+
+        .hero-visual:before {
+            content: "";
+            width: 58%;
+            aspect-ratio: .68;
+            border-radius: 12px;
+            background: var(--color-surface);
+            box-shadow: 0 20px 45px var(--color-shadow-strong);
+            transform: rotate(-7deg);
+            position: absolute
+        }
+
+        .hero-visual:after {
+            content: "PRIME";
+            position: absolute;
+            z-index: 2;
+            color: #332f3e;
+            font-size: clamp(35px, 5vw, 62px);
+            font-weight: 950;
+            letter-spacing: 5px;
+            transform: rotate(-7deg)
+        }
+
+        .hero>.facts {
+            grid-column: 1 / -1;
+        }
+
+        .fact-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px
+        }
+
+        .fact {
+            padding: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius)
+        }
+
+        .fact strong {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 4px
+        }
+
+        .fact span {
+            color: var(--muted);
+            font-size: 14px
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: .85fr 1.15fr;
+            gap: 80px;
+            align-items: start
+        }
+
+        .story {
+            font-size: 18px;
+            color: var(--muted)
+        }
+
+        .highlight {
+            padding: 32px;
+            background: var(--color-background-dark);
+            color: var(--color-text-light);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow)
+        }
+
+        .highlight h3 {
+            color: var(--accent-light)
+        }
+
+        .dark-section {
+            background: var(--color-background-dark);
+            color: white
+        }
+
+        .dark-section .eyebrow {
+            color: var(--accent-light)
+        }
+
+        .dark-section .lead {
+            color: #d8d5dd
+        }
+
+        .mechanics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 45px;
+        }
+        
+
+        .mechanic {
+            padding: 30px;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius);
+            background: #ffffff;
+            color: #172235;
+        }
+
+        .mechanic-number {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            margin-bottom: 25px;
+            border-radius: 50%;
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 850
+        }
+
+        .mechanic h3 {
+            color: #172235;
+        }
+
+        .mechanic p {
+            color: #475569
+        }
+
+
+        .rules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 38px;
+        }
+
+        .rule-card {
+            padding: 28px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            background: var(--surface);
+        }
+
+        .rule-kicker {
+            display: block;
+            margin-bottom: 18px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 850;
+            letter-spacing: 1.3px;
+        }
+
+        .rule-card h3 {
+            margin-bottom: 10px;
+        }
+
+        .rule-card p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .rulebook-note {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            margin-top: 18px;
+            padding: 28px 30px;
+            border-radius: var(--radius);
+            background: var(--color-background-dark);
+            color: var(--color-text-light);
+        }
+
+        .rulebook-note .eyebrow {
+            margin-bottom: 8px;
+            color: var(--accent-light);
+        }
+
+        .rulebook-note h3 {
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .rulebook-note p:not(.eyebrow) {
+            max-width: 720px;
+            margin: 0;
+            color: #d8d5dd;
+        }
+
+        .rulebook-note .coming-soon {
+            flex: 0 0 auto;
+        }
+
+        .ability-layout {
+            display: grid;
+            grid-template-columns: .9fr 1.1fr;
+            gap: 70px;
+            align-items: center
+        }
+
+        .ability-card {
+            padding: 35px;
+            border-radius: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow)
+        }
+
+        .ability-symbol {
+            width: 72px;
+            height: 72px;
+            display: grid;
+            place-items: center;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            background: var(--accent-light);
+            color: var(--accent);
+            font-size: 32px;
+            font-weight: 950
+        }
+
+        .ability-list {
+            display: grid;
+            gap: 12px
+        }
+
+        .ability-list div {
+            padding: 17px 18px;
+            background: var(--surface2);
+            border-radius: 12px;
+            font-weight: 650
+        }
+
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 40px
+        }
+
+        .process-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden
+        }
+
+        .process-image {
+            aspect-ratio: 1.35;
+            background: var(--surface2);
+            display: grid;
+            place-items: center;
+            color: var(--muted);
+            font-size: 13px;
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        .process-card div:last-child {
+            padding: 24px
+        }
+
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-auto-rows: 260px;
+            gap: 14px;
+            margin-top: 40px
+        }
+
+        .gallery-item {
+            overflow: hidden;
+            border-radius: 16px;
+            background: var(--surface2);
+            display: grid;
+            place-items: center;
+            color: var(--muted)
+        }
+
+        .gallery-item span {
+            text-align: center;
+            font-size: 13px;
+            padding: 15px
+        }
+
+        .cta {
+            text-align: center;
+            padding: 120px 20px
+        }
+
+        .cta .lead {
+            margin: 0 auto 30px
+        }
+
+        .coming-soon {
+            display: inline-flex;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: var(--accent-light);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase
+        }
+
+        footer {
+            padding: 35px 20px;
+            background: var(--color-background-dark);
+            color: var(--color-text-light);
+            text-align: center;
+            font-size: 13px
+        }
+
+
+
+        @media(max-width:1000px) {
+            .page-sidebar {
+                width: 190px;
+            }
+
+            main {
+                padding-left: 190px;
+            }
+
+            .container {
+                width: min(100% - 28px, 650px)
+            }
+
+            .hero,
+            .two-column,
+            .ability-layout {
+                grid-template-columns: 1fr;
+                gap: 35px
+            }
+
+            .hero-visual {
+                min-height: 390px
+            }
+
+            .fact-grid {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .mechanics,
+            .process-grid {
+                grid-template-columns: 1fr
+            }
+
+            .rules-grid {
+                grid-template-columns: 1fr
+            }
+
+            .rulebook-note {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .gallery {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-auto-rows: 220px
+            }
+
+        }
+
+        @media (max-width: 680px) {
+            .page-sidebar {
+                top: 50%;
+                left: 0;
+                bottom: auto;
+                width: auto;
+                height: auto;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                display: block;
+                transform: translateY(-50%);
+            }
+
+            .page-sidebar-title {
+                display: none;
+            }
+
+            .page-tabs {
+                width: auto;
+                flex-direction: column;
+                gap: 5px;
+                overflow: visible;
+            }
+
+            .page-tabs a {
+                --tab-side-padding: 8px;
+                flex: 0 0 auto;
+                width: 34px;
+                padding: 12px 7px;
+                font-size: 0.72rem;
+            }
+
+            main {
+                padding: 60px 0 0 44px;
+            }
+
+            section[id] {
+                scroll-margin-top: 72px;
+            }
+
+            section {
+                padding: 64px 0;
+            }
+
+            .hero {
+                padding-top: 38px;
+                min-height: 0;
+            }
+
+            .hero-visual {
+                height: 320px;
+                min-height: 0;
+            }
+
+            .fact-grid,
+            .gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: min(1120px, calc(100% - 18px));
+            }
+        }
+
+        @media(max-width:480px) {
+            h1 {
+                letter-spacing: -2.5px
+            }
+        }
+
+        /* Fixed vertical tabs for navigating the Prime page sections. */
+        .page-sidebar {
+            position: fixed;
+            top: 50%;
+            left: 0;
+            bottom: auto;
+            width: auto;
+            height: auto;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            transform: translateY(-50%);
+            z-index: 9000;
+        }
+
+        .page-sidebar-title {
+            display: none;
+        }
+
+        .page-tabs {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            width: auto;
+        }
+
+        .page-tabs a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            padding: 12px 9px;
+            border-radius: 0 8px 8px 0;
+            background: var(--surface);
+            color: var(--muted);
+            box-shadow: 0 4px 14px var(--color-shadow);
+            font-size: 11px;
+            font-weight: 750;
+            line-height: 1.15;
+            text-align: center;
+            text-decoration: none;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+        }
+
+        .page-tabs a:hover,
+        .page-tabs a[aria-current="location"] {
+            background: var(--accent);
+            color: var(--color-primary-text);
+        }
+
+        main {
+            padding: 70px 0 0 56px;
+        }
+
+        section[id] {
+            scroll-margin-top: 82px;
+        }
+
+        .hero {
+            min-height: calc(100vh - 70px);
+        }
+
+        .hero-visual {
+            height: 520px;
+            min-height: 0;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+        }
+
+        .hero-visual::before,
+        .hero-visual::after {
+            content: none;
+            display: none;
+        }
+
+        .prime-image {
+            display: block;
+            width: auto;
+            height: auto;
+            max-width: 100%;
+            max-height: 100%;
+            margin: auto;
+            object-fit: contain;
+            object-position: center;
+        }
+
+        .process-image {
+            aspect-ratio: 1.35;
+            overflow: hidden;
+        }
+
+        .gallery-item {
+            padding: 0;
+        }
+
+        /* Crop the centre gallery photo inside a fixed-size viewing window. */
+        .crop-frame {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .crop-frame > img.prime-image {
+            position: absolute;
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: none;
+            max-height: none;
+            left: 0;
+            top: 50%;
+            margin: 0;
+            transform: translateY(-50%);
+        }
+
+
+        /* =========================================================
+           PRIME PAGE — SHARED FIXED VERTICAL SIDE TABS
+           Matches the Destination page tabs, including inward hover.
+           ========================================================= */
+        .page-sidebar {
+            position: fixed;
+            top: 50%;
+            left: 0;
+            bottom: auto;
+            z-index: 10001;
+            width: auto;
+            height: auto;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            transform: translateY(-50%);
+        }
+
+        .page-sidebar-title {
+            display: none;
+        }
+
+        .page-tabs {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 6px;
+            width: auto;
+            overflow: visible;
+        }
+
+        .page-tabs a {
+            --tab-side-padding: 9px;
+            display: block;
+            flex: 0 0 auto;
+            width: auto;
+            padding: 14px var(--tab-side-padding);
+            border: none;
+            border-radius: 0 8px 8px 0;
+            background: var(--color-primary);
+            color: var(--color-primary-text);
+            font-family: inherit;
+            font-size: clamp(0.66rem, 1.4vh, 0.8rem);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            line-height: normal;
+            text-align: center;
+            text-decoration: none;
+            writing-mode: vertical-rl;
+            transform: none;
+            box-shadow: 0 4px 14px var(--color-shadow);
+            cursor: pointer;
+            transition:
+                padding-right 180ms ease,
+                background-color 180ms ease,
+                box-shadow 180ms ease;
+        }
+
+        /* Shared hover/focus effect: grow inward without leaving the edge. */
+        .page-tabs a:hover,
+        .page-tabs a:focus-visible {
+            padding-right: calc(var(--tab-side-padding) + 7px);
+            background: var(--color-primary-hover);
+            color: var(--color-primary-text);
+            box-shadow:
+                0 8px 22px var(--color-shadow-strong),
+                0 0 0 2px var(--color-accent);
+        }
+
+        .page-tabs a[aria-current="location"] {
+            background: var(--color-primary-hover);
+            color: var(--color-primary-text);
+        }
+
+        .page-tabs a:focus-visible {
+            outline: 2px solid var(--color-focus);
+            outline-offset: 3px;
+        }
+
+        main {
+            padding: 70px 0 0 56px;
+        }
+
+        section[id] {
+            scroll-margin-top: 82px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Shared website-wide navigation, loaded exactly as on the Portmanteaux page. -->
+    <div id="site-menu"></div>
+
+    <!-- In-page section tabs -->
+    <aside class="page-sidebar" aria-label="Prime page navigation">
+        <a class="page-sidebar-title" href="#top">PRIME TIME</a>
+        <nav class="page-tabs" aria-label="Sections">
+            <a href="#overview">Overview</a>
+            <a href="#mechanics">How It Works</a>
+            <a href="#abilities">Prime Abilities</a>
+            <a href="#rules">Rules</a>
+            <a href="#process">Design Process</a>
+            <a href="#gallery">Gallery</a>
+        </nav>
+    </aside>
+
+    <main id="top">
+        <section class="hero container">
+            <div>
+                <p class="eyebrow">Board Game • Game Design</p>
+                <h1>Prime Time</h1>
+                <p class="lead">A strategy card game built around numbers, primes, composites, and tactical decisions.
+                </p>
+                <div class="hero-actions"><a class="button" href="#rules">Read the rules ↓</a><a
+                        class="button secondary" href="#play">Playable version</a></div>
+            </div>
+            <div class="hero-visual"><img class="prime-image" src="Hero-Image.webp"
+                    alt="Prime number cards arranged across a table during a game session."
+                    width="1536" height="2048" fetchpriority="high" decoding="async"></div>
+            <div class="facts fact-grid">
+                <div class="fact"><strong>Prime</strong><span>Strategy card game</span></div>
+                <div class="fact"><strong>Math</strong><span>Core gameplay system</span></div>
+                <div class="fact"><strong>Cards</strong><span>Number-based gameplay</span></div>
+                <div class="fact"><strong>Original</strong><span>Designed from the ground up</span></div>
+            </div>
+        </section>
+
+        <section id="overview">
+            <div class="container two-column">
+                <div>
+                    <p class="eyebrow">The Game</p>
+                    <h2>Math becomes strategy.</h2>
+                </div>
+                <div class="story">
+                    <p>Prime is a strategy game built around the relationships between prime and composite numbers.
+                        Players use their available numbers to acquire cards, build their position, and make decisions
+                        about when and how to use their cards.</p>
+                    <p>The mathematical structure isn't just a theme layered onto the game. It forms the foundation of
+                        the decisions players make during play.</p>
+                    <div class="highlight">
+                        <h3>The design goal</h3>
+                        <p>Create a game where understanding the mathematics gives players meaningful strategic options
+                            without making the game feel like a math exercise.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="mechanics" class="dark-section">
+            <div class="container">
+                <p class="eyebrow">Core Mechanics</p>
+                <h2>How the game works</h2>
+                <p class="lead">The game revolves around the interaction between prime numbers and composite cards.</p>
+                <div class="mechanics">
+                    <article class="mechanic">
+                        <div class="mechanic-number">1</div>
+                        <h3>Build</h3>
+                        <p>Use the numbers available to you to construct combinations and acquire composite cards.</p>
+                    </article>
+                    <article class="mechanic">
+                        <div class="mechanic-number">2</div>
+                        <h3>Choose</h3>
+                        <p>Decide which cards to acquire and how to spend your resources for the strongest position.</p>
+                    </article>
+                    <article class="mechanic">
+                        <div class="mechanic-number">3</div>
+                        <h3>Adapt</h3>
+                        <p>React to the changing game state and use the special properties of prime cards strategically.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="abilities">
+            <div class="container ability-layout">
+                <div>
+                    <p class="eyebrow">Signature Mechanic</p>
+                    <h2>Prime Abilities</h2>
+                    <p class="lead">Prime cards aren't simply numbers. Each prime, with the exception of 2, has its own
+                        unique ability that can be activated when that prime is used to buy a composite card.</p>
+                    <p>This creates another strategic layer: players have to consider not only whether a prime can make
+                        a purchase, but also whether using that particular prime is worth activating its ability.</p>
+                </div>
+                <div class="ability-card">
+                    <div class="ability-symbol">P</div>
+                    <h3>One purchase. One ability.</h3>
+                    <p>Only one Prime Ability can be activated for each composite purchase.</p>
+                    <div class="ability-list">
+                        <div>Prime used to make the purchase matters</div>
+                        <div>Wild cards cannot activate a Prime Ability</div>
+                        <div>Different primes create different tactical choices</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="rules" class="rules-section">
+            <div class="container">
+                <p class="eyebrow">Rules &amp; How to Play</p>
+                <h2>Play by the numbers.</h2>
+                <p class="lead">Prime turns number relationships into tactical decisions. These are the core rules that shape card purchases and Prime Abilities.</p>
+
+                <div class="rules-grid">
+                    <article class="rule-card">
+                        <span class="rule-kicker">01 / CORE LOOP</span>
+                        <h3>Build combinations</h3>
+                        <p>Use the numbers available to you to form combinations and acquire composite cards.</p>
+                    </article>
+                    <article class="rule-card">
+                        <span class="rule-kicker">02 / PRIME ABILITIES</span>
+                        <h3>Choose the prime</h3>
+                        <p>Every prime card except 2 has its own unique Prime Ability. An ability can be activated when that prime is used to buy a composite card.</p>
+                    </article>
+                    <article class="rule-card">
+                        <span class="rule-kicker">03 / ACTIVATION LIMIT</span>
+                        <h3>One ability per purchase</h3>
+                        <p>Only one Prime Ability can be activated for each composite-card purchase.</p>
+                    </article>
+                    <article class="rule-card">
+                        <span class="rule-kicker">04 / WILD CARDS</span>
+                        <h3>Wild cards do not trigger abilities</h3>
+                        <p>When a wild card is used in place of a prime, that prime’s ability is not activated.</p>
+                    </article>
+                </div>
+
+                <div class="rulebook-note">
+                    <div>
+                        <p class="eyebrow">Complete rulebook</p>
+                        <h3>Full instructions are being prepared.</h3>
+                        <p>This page covers the core number and ability rules currently documented. Setup, turn sequence and end-game instructions will be added to the complete rulebook.</p>
+                    </div>
+                    <span class="coming-soon">Coming soon</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="process">
+            <div class="container">
+                <p class="eyebrow">Behind the Game</p>
+                <h2>From idea to prototype</h2>
+                <p class="lead">The interesting part of designing a game isn't only the final product. It's the
+                    iterations that lead there.</p>
+                <div class="process-grid">
+                    <article class="process-card">
+                        <div class="process-image"><img class="prime-image" src="Early-Sketches.jpg"
+                                alt="Early handwritten number cards and rough game ideas laid out on a table."
+                                width="2048" height="1536" loading="lazy" decoding="async"></div>
+                        <div>
+                            <h3>01 — Concept</h3>
+                            <p>The original idea, the mathematical system, and the first version of the core loop.</p>
+                        </div>
+                    </article>
+                    <article class="process-card">
+                        <div class="process-image"><img class="prime-image" src="Prototype-Development.webp"
+                                alt="A hand holding two handwritten prototype cards above the developing game layout."
+                                width="2048" height="1536" loading="lazy" decoding="async"></div>
+                        <div>
+                            <h3>02 — Prototype</h3>
+                            <p>Turning the mechanics into physical cards and testing whether the system actually works.
+                            </p>
+                        </div>
+                    </article>
+                    <article class="process-card">
+                        <div class="process-image"><img class="prime-image" src="Playtesting.webp"
+                                alt="Number cards and handwritten notes arranged during a Prime playtesting session."
+                                width="2048" height="1536" loading="lazy" decoding="async"></div>
+                        <div>
+                            <h3>03 — Playtesting</h3>
+                            <p>Finding problems, balancing mechanics, and refining the experience through repeated play.
+                            </p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section id="gallery">
+            <div class="container">
+                <p class="eyebrow">Gallery</p>
+                <h2>The game in pictures</h2>
+                <p class="lead">A closer look at Prime’s cards, components and the physical game taking shape.</p>
+                <div class="gallery">
+                    <div class="gallery-item"><img class="prime-image" src="Main-Game-Photograph.webp"
+                            alt="Prime composite and number cards arranged in a sample game layout."
+                            width="1536" height="2048" loading="lazy" decoding="async"></div>
+                    <div class="gallery-item">
+                        <div class="crop-frame">
+                            <img class="prime-image" src="Cards-close-up.webp"
+                                alt="Close-up of a Prime card showing its number, factorisation and ability value."
+                                width="1536" height="2048" loading="lazy" decoding="async">
+                        </div>
+                    </div>
+                    <div class="gallery-item"><img class="prime-image" src="Game-Components.webp"
+                            alt="A collection of Prime number cards showing the game’s card designs and values."
+                            width="1536" height="2048" loading="lazy" decoding="async"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="play" class="cta">
+            <p class="eyebrow">Digital Version</p>
+            <h2>Want to play?</h2>
+            <p class="lead">A playable digital version is planned. For now, explore the design and mechanics behind the
+                physical game.</p><span class="coming-soon">Playable version coming soon</span>
+        </section>
+    </main>
+
+
+    <!-- Shared footer: populated by components.js -->
+    <div id="site-footer"></div>
+
+    <script>
+        // Highlight the current section in the left-side Prime tabs.
+        const sections = document.querySelectorAll("main section[id]");
+        const pageLinks = document.querySelectorAll(".page-tabs a");
+
+        if ("IntersectionObserver" in window) {
+            const sectionObserver = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    pageLinks.forEach(link => {
+                        if (link.getAttribute("href") === "#" + entry.target.id) {
+                            link.setAttribute("aria-current", "location");
+                        } else {
+                            link.removeAttribute("aria-current");
+                        }
+                    });
+                });
+            }, { rootMargin: "-25% 0px -65% 0px" });
+
+            sections.forEach(section => sectionObserver.observe(section));
+        }
+    </script>
+
+    <script type="module">
+        import "../../js/components.js";
+    </script>
+</body>
+
+</html>

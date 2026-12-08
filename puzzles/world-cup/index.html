@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>The Forgotten World Cup</title>
+
+
+    <!-- Shared Theme -->
+
+    <link rel="stylesheet" href="../../css/theme.css">
+
+
+    <!-- Shared Components -->
+
+    <link rel="stylesheet" href="../../css/components.css">
+
+
+    <style>
+        /* =========================
+           PAGE
+        ========================= */
+
+        body {
+            margin: 0;
+
+            background:
+                var(--color-background);
+
+            color:
+                var(--color-text);
+        }
+
+
+        .page {
+            width: min(calc(100% - 40px),
+                    1100px);
+
+            margin: 0 auto;
+
+            padding:
+                90px 0 60px;
+        }
+
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+            max-width: 1280px;
+
+            margin-top: 24px;
+
+            margin-bottom: 40px;
+        }
+
+
+        .eyebrow {
+            margin: 0px 0 18px;
+
+            font-size: 0.85rem;
+
+            font-weight: 700;
+
+            letter-spacing:
+                0.12em;
+
+            text-transform:
+                uppercase;
+
+            color:
+                var(--color-primary);
+        }
+
+
+        .hero h1 {
+            margin: 0 0 28px;
+
+            text-align: center;
+
+            font-size:
+                clamp(3.2rem, 4vw, 7rem);
+
+            line-height: 0.9;
+
+            font-weight: 800;
+
+            letter-spacing:
+                -0.05em;
+
+            color:
+                var(--color-text);
+        }
+
+
+        /* =========================
+           STORY
+        ========================= */
+
+        .story {
+            max-width: 1000px;
+
+            margin: 0;
+
+            padding: 0;
+
+            border: none;
+        }
+
+
+        .story p {
+            margin: 0 0 14px;
+
+            text-align: justify;
+
+            font-size: 1.05rem;
+
+            line-height: 1.6;
+        }
+
+
+        .story p:last-child {
+            margin-bottom: 0;
+        }
+
+
+        .story strong {
+            color:
+                var(--color-text);
+        }
+
+
+        /* =========================
+           SECTION
+        ========================= */
+
+        .section {
+            margin-bottom: 45px;
+        }
+
+
+        .section-heading {
+            display: flex;
+
+            align-items: baseline;
+
+            gap: 16px;
+
+            margin-bottom: 20px;
+        }
+
+
+        .section-number {
+            font-size: 0.8rem;
+
+            font-weight: 700;
+
+            letter-spacing:
+                0.1em;
+
+            color:
+                var(--color-primary);
+        }
+
+
+        .section h2 {
+            margin: 0;
+
+            font-size:
+                clamp(1.8rem, 4vw, 2.8rem);
+
+            line-height: 1;
+
+            letter-spacing:
+                -0.03em;
+
+            color:
+                var(--color-text);
+        }
+
+
+        /* =========================
+           CLUES
+        ========================= */
+
+        .clues {
+            display: grid;
+
+            grid-template-columns:
+                repeat(1, minmax(0, 1fr));
+
+            gap: 8px;
+        }
+
+
+        .clue {
+            display: grid;
+
+            grid-template-columns:
+                48px 1fr;
+
+            gap: 18px;
+
+            padding: 16px;
+
+            background:
+                var(--color-surface);
+
+            border:
+                1px solid var(--color-border);
+
+            border-radius: 12px;
+        }
+
+
+        .clue-number {
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            width: 32px;
+            height: 32px;
+
+            border-radius: 50%;
+
+            background:
+                var(--color-primary);
+
+            color:
+                var(--color-primary-text);
+
+            font-size: 1rem;
+
+            font-weight: 700;
+        }
+
+
+        .clue p {
+            margin: 0;
+
+            align-content: center;
+
+            font-size: 1rem;
+
+            line-height: 1.6;
+
+            color:
+                var(--color-text);
+        }
+
+
+        /* =========================
+           QUESTION
+        ========================= */
+
+        .question {
+            padding: 24px;
+
+            background:
+                var(--color-background-dark);
+
+            color:
+                var(--color-text-light);
+
+            border-radius: 16px;
+
+            text-align: center;
+
+            margin-top: 40px;
+            margin-bottom: 40px;
+            margin-left: 60px;
+            margin-right: 60px
+        }
+
+
+        .question h2 {
+            max-width: 800px;
+
+            margin: 0 auto;
+
+            font-size:
+                clamp(1.8rem, 1vw, 3rem);
+
+            line-height: 1.5;
+
+            letter-spacing:
+                -0.03em;
+
+            color: var(--color-background)
+        }
+
+
+        /* =========================
+           FOOTER NOTE
+        ========================= */
+
+        .footer-note {
+            margin: 35px 0 0;
+
+            text-align: center;
+
+            font-size: 0.9rem;
+
+            color:
+                var(--color-text-muted);
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 800px) {
+
+            .page {
+                width:
+                    calc(100% - 30px);
+
+                padding-top: 80px;
+            }
+
+
+            .clues {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding-bottom: 20px;
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+            .page {
+                width:
+                    calc(100% - 24px);
+
+                padding-top: 75px;
+            }
+
+
+            .hero h1 {
+                font-size: 3.5rem;
+            }
+
+
+            .story p {
+                font-size: 1rem;
+            }
+
+
+            .clue {
+                grid-template-columns:
+                    40px 1fr;
+
+                gap: 14px;
+
+                padding: 20px;
+            }
+
+
+            .clue-number {
+                width: 36px;
+                height: 36px;
+            }
+
+
+            .question {
+                padding: 30px 20px;
+            }
+
+        }
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         SHARED MENU
+    ========================== -->
+
+    <div id="site-menu"></div>
+
+
+    <!-- =========================
+         PAGE
+    ========================== -->
+
+    <main class="page">
+
+
+        <!-- =========================
+             HERO
+        ========================== -->
+
+        <section class="hero">
+
+            <p class="eyebrow">
+                Logic Puzzle · World Cup
+            </p>
+
+
+            <h1>
+                The Forgotten World Cup
+            </h1>
+
+
+            <!-- =========================
+             QUESTION
+        ========================== -->
+
+            <section class="question">
+
+                <h2>
+                    Can you help Sam reconstruct the<br>6 points distributions of the group stage?
+                </h2>
+
+            </section>
+
+
+            <div class="story">
+
+                <p>
+                    Sam had an unusual dream last night.
+                </p>
+
+
+                <p>
+                    In his dream, a 24-team World Cup was being
+                    played, with six groups of four teams, with
+                    teams getting <strong>3, 1, and 0 points</strong>
+                    for each win, draw, and loss, respectively.
+                    When he woke up, almost everything had
+                    disappeared from his memory.
+                    <strong>Almost.</strong>
+                </p>
+
+
+                <p>
+                    He could still remember some of the facts
+                    about the group stage. He quickly jotted
+                    them down:
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             CLUES
+        ========================== -->
+
+        <section class="section">
+
+            <div class="section-heading">
+
+                <h2>
+                    What Sam remembers
+                </h2>
+
+            </div>
+
+
+            <div class="clues">
+
+
+                <!-- CLUE 1 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        1
+                    </span>
+
+
+                    <p>
+                        All six groups had different
+                        points distributions.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 2 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        2
+                    </span>
+
+
+                    <p>
+                        Exactly 6 teams finished with
+                        5 points.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 3 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        3
+                    </span>
+
+
+                    <p>
+                        One group had four consecutive
+                        points totals.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 4 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        4
+                    </span>
+
+
+                    <p>
+                        No team won all 3 matches, but
+                        exactly 9 teams remained unbeaten,
+                        of which exactly 7 won at least
+                        one match.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 5 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        5
+                    </span>
+
+
+                    <p>
+                        The winner of Group F had fewer
+                        points than each of the other
+                        five group winners.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 6 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        6
+                    </span>
+
+
+                    <p>
+                        In exactly 2 groups, the top two
+                        teams had equal points, while
+                        simultaneously, the bottom two
+                        teams also had equal points.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 7 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        7
+                    </span>
+
+
+                    <p>
+                        For exactly 4 teams, all 3 of
+                        their matches had the same
+                        result.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 8 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        8
+                    </span>
+
+
+                    <p>
+                        Only one group had 3 unbeaten
+                        teams.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 9 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        9
+                    </span>
+
+
+                    <p>
+                        In exactly 3 groups, the winner
+                        had 5 points.
+                    </p>
+
+                </article>
+
+
+                <!-- CLUE 10 -->
+
+                <article class="clue">
+
+                    <span class="clue-number">
+                        10
+                    </span>
+
+
+                    <p>
+                        There were 15 draws in total,
+                        with none in Group B.
+                    </p>
+
+                </article>
+
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+    <!-- Shared footer: populated by components.js -->
+    <div id="site-footer"></div>
+
+
+    <!-- =========================
+         THEME
+    ========================== -->
+
+    <script src="../../js/theme.js"></script>
+
+
+
+    <!-- =========================
+         SHARED MENU
+    ========================== -->
+
+    <script type="module">
+
+        import "../../js/components.js";
+
+    </script>
+
+
+</body>
+
+</html>

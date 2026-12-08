@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hidden Maze</title>
+
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/components.css">
+
+  <script src="js/theme.js"></script>
+  <style>
+    /* Global reset: no margins, no scroll, full height */
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      background: var(--color-background);
+      color: var(--color-foreground);
+    }
+
+    #hero-maze-root {
+      font-family: system-ui, sans-serif;
+      width: 100%;
+
+      /* === DERIVED COLORS ========================================= */
+      --color-page-bg: var(--color-dark);
+      --color-title: var(--color-light);
+      --color-tagline: var(--color-light);
+
+      --color-wall: var(--color-dark);
+      --color-path: var(--color-light);
+
+      /* Accent colors */
+      --color-start: var(--color-dark);
+      --color-end: var(--color-dark);
+      --color-player: var(--color-light);
+      --color-player-border: var(--color-dark);
+
+      /* Fog outer color = dark */
+      --fog-dark: var(--color-dark);
+    }
+
+    .hero-maze-wrapper {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--color-page-bg);
+      padding: 4px;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 640px) {
+      .hero-maze-wrapper {
+        padding: 2px;
+      }
+    }
+
+    .hero-maze-container {
+      position: relative;
+      overflow: hidden;
+      background: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: none;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .maze-base {
+      position: absolute;
+      inset: 0;
+      background: transparent;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-title {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      width: 100%;
+      text-align: center;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .hero-title .name {
+      font-size: clamp(52px, 12vw, 140px);
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: var(--color-title);
+      text-transform: uppercase;
+    }
+
+    .hero-title .tagline {
+      font-size: clamp(18px, 4vw, 36px);
+      font-family: "Caudex", "Garamond", serif;
+      font-style: italic;
+      color: var(--color-tagline);
+      opacity: 0.95;
+      margin-top: -8px;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title {
+        transform: translate(-50%, -50%);
+        padding: 0 8px;
+        box-sizing: border-box;
+      }
+
+      .hero-title .name {
+        font-size: clamp(32px, 9vw, 72px);
+        letter-spacing: 3px;
+      }
+
+      .hero-title .tagline {
+        font-size: clamp(14px, 3.4vw, 22px);
+      }
+    }
+
+    /* START, END, PLAYER markers */
+    .start-marker,
+    .end-marker,
+    .player-marker {
+      position: absolute;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .start-marker,
+    .end-marker {
+      box-sizing: border-box;
+      font-size: 16px;
+      font-weight: 1000;
+      color: var(--color-light);
+      text-transform: uppercase;
+      cursor: pointer;
+      pointer-events: auto;
+      padding: 2px 2px;
+      text-align: center;
+      transform: scale(0.85);
+    }
+
+    .start-marker {
+      background: var(--color-start);
+    }
+
+    .end-marker {
+      background: var(--color-end);
+    }
+
+    @media (max-width: 640px) {
+
+      .start-marker,
+      .end-marker {
+        font-size: 14px;
+        transform: scale(0.8);
+      }
+    }
+
+    /* Player ball */
+    .player-marker {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease-out;
+    }
+
+    .player-marker::before {
+      content: "";
+      position: absolute;
+      inset: 30%;
+      border-radius: 999px;
+      background: var(--color-player);
+      border: 10px solid transparent;
+      box-sizing: border-box;
+    }
+
+    .player-marker.active {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: grab;
+    }
+
+    .player-marker.active::before {
+      border-color: var(--color-player-border);;
+    }
+
+    .player-marker.active.dragging {
+      cursor: grabbing;
+    }
+
+    /* Maze grid */
+    .maze-grid {
+      display: grid;
+      gap: 0;
+      padding: 0;
+      box-sizing: border-box;
+      background: var(--color-wall);
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (max-width: 640px) {
+      .maze-grid {
+        padding: 0;
+      }
+    }
+
+    .maze-cell {
+      position: relative;
+      border-radius: 0;
+      box-sizing: border-box;
+    }
+
+    .maze-cell.wall {
+      background: var(--color-wall);
+      border: 0;
+    }
+
+    .maze-cell.path {
+      background: var(--color-path);
+      border: 0;
+    }
+
+    .maze-cell.start::after,
+    .maze-cell.goal::after {
+      content: "";
+      position: absolute;
+      inset: 20%;
+      border-radius: 999px;
+    }
+
+    .maze-cell.start::after {
+      background: var(--color-start);
+    }
+
+    .maze-cell.goal::after {
+      background: var(--color-end);
+    }
+
+    /* Fog layer */
+    .maze-fog {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* CTA under maze */
+    .hero-cta {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 14px;
+      color: var(--color-light);
+      opacity: 1;
+      transition: opacity 0.3s ease;
+      text-align: center;
+      padding: 4px 8px;
+      z-index: 10
+    }
+
+    .hero-cta.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .hero-cta a {
+      color: inherit;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(249, 235, 222, 0.6);
+      padding-bottom: 1px;
+    }
+
+    .hero-cta a:hover {
+      border-bottom-color: rgba(249, 235, 222, 1);
+    }
+
+    .site-footer {
+      z-index: 1000;
+    }
+
+
+    /* =========================================================
+   SITE NAVIGATION / HAMBURGER MENU
+   ========================================================= */
+  </style>
+</head>
+
+<body>
+
+  <!-- Shared site navigation -->
+  <div id="site-menu"></div>
+
+  <main id="hero-maze-root">
+
+    <div class="hero-maze-wrapper">
+
+      <div class="hero-maze-container">
+
+        <div class="maze-base"></div>
+
+        <div class="hero-title">
+          <h1 class="name">SHIVANSH</h1>
+          <div class="tagline">
+            logically creative
+          </div>
+        </div>
+
+        <div class="maze-grid"></div>
+
+        <div class="maze-fog"></div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+    <!-- Shared footer: populated by components.js -->
+    <div id="site-footer"></div>
+
+  <script>
+    (function () {
+      const root = document.getElementById('hero-maze-root');
+      if (!root) return;
+
+      const container = root.querySelector('.hero-maze-container');
+      const gridEl = root.querySelector('.maze-grid');
+      const fogEl = root.querySelector('.maze-fog');
+      const titleEl = root.querySelector('.hero-title');
+      const heroCta = root.querySelector('.hero-cta');
+
+      const isMobile = () =>
+        window.innerWidth < 640 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      // ---------------------------------------------------------
+      // MAZE SIZING
+      // 1. Read viewport dimensions.
+      // 2. Decide W × H from the viewport aspect ratio.
+      // 3. Calculate ONE square cell size that fits that maze.
+      // 4. Generate/render the maze.
+      // ---------------------------------------------------------
+
+      const BASE_CELLS = 11;
+
+      let W = 0;
+      let H = 0;
+      let cellSize = 0;
+      let maze = [];
+      let cells = [];
+      let startCell = null;
+      let goalCell = null;
+
+      function makeOdd(value) {
+        value = Math.max(3, Math.round(value));
+        return value % 2 === 0 ? value + 1 : value;
+      }
+
+      function calculateMazeDimensions() {
+        const vw = Math.max(1, window.innerWidth);
+        const vh = Math.max(1, window.innerHeight);
+        const aspectRatio = vw / vh;
+
+        if (aspectRatio >= 1) {
+          H = BASE_CELLS;
+          W = makeOdd(H * aspectRatio);
+        } else {
+          W = BASE_CELLS;
+          H = makeOdd(W / aspectRatio);
+        }
+      }
+
+      function calculateCellSize() {
+        const vw = Math.max(1, window.innerWidth);
+        const vh = Math.max(1, window.innerHeight);
+        const padding = window.innerWidth < 640 ? 4 : 8;
+
+        cellSize = Math.max(
+          1,
+          Math.floor(
+            Math.min(
+              (vw - padding) / W,
+              (vh - padding) / H
+            )
+          )
+        );
+      }
+
+      function applyMazeSize() {
+        const mazeWidth = W * cellSize;
+        const mazeHeight = H * cellSize;
+
+        container.style.width = `${mazeWidth}px`;
+        container.style.height = `${mazeHeight}px`;
+
+        gridEl.style.width = `${mazeWidth}px`;
+        gridEl.style.height = `${mazeHeight}px`;
+        gridEl.style.gridTemplateColumns = `repeat(${W}, ${cellSize}px)`;
+        gridEl.style.gridTemplateRows = `repeat(${H}, ${cellSize}px)`;
+      }
+
+      // ---------------------------------------------------------
+      // MAZE GENERATION
+      // ---------------------------------------------------------
+
+      const DIRS = [
+        { dx: 1, dy: 0 },
+        { dx: -1, dy: 0 },
+        { dx: 0, dy: 1 },
+        { dx: 0, dy: -1 }
+      ];
+
+      function inBounds(x, y) {
+        return x > 0 && x < W - 1 && y > 0 && y < H - 1;
+      }
+
+      function generateMaze() {
+        maze = Array.from({ length: H }, () => Array(W).fill('#'));
+
+        const sx = 1;
+        const sy = 1;
+        maze[sy][sx] = ' ';
+
+        const frontier = [];
+
+        function addFrontiers(x, y) {
+          for (const { dx, dy } of DIRS) {
+            const nx = x + dx * 2;
+            const ny = y + dy * 2;
+
+            if (inBounds(nx, ny) && maze[ny][nx] === '#') {
+              if (!frontier.some(f => f.x === nx && f.y === ny)) {
+                frontier.push({ x: nx, y: ny });
+              }
+            }
+          }
+        }
+
+        addFrontiers(sx, sy);
+
+        while (frontier.length) {
+          const index = Math.floor(Math.random() * frontier.length);
+          const { x, y } = frontier.splice(index, 1)[0];
+
+          if (maze[y][x] === ' ') continue;
+
+          const neighbors = DIRS
+            .map(d => ({
+              ...d,
+              nx: x + d.dx * 2,
+              ny: y + d.dy * 2
+            }))
+            .filter(n =>
+              inBounds(n.nx, n.ny) && maze[n.ny][n.nx] === ' '
+            );
+
+          if (!neighbors.length) continue;
+
+          const n = neighbors[Math.floor(Math.random() * neighbors.length)];
+
+          maze[y][x] = ' ';
+          maze[y + n.dy][x + n.dx] = ' ';
+
+          addFrontiers(x, y);
+        }
+
+        enforceBoundaryWalls();
+      }
+
+      function enforceBoundaryWalls() {
+        for (let x = 0; x < W; x++) {
+          maze[0][x] = '#';
+          maze[H - 1][x] = '#';
+        }
+
+        for (let y = 0; y < H; y++) {
+          maze[y][0] = '#';
+          maze[y][W - 1] = '#';
+        }
+      }
+
+      const startX = () => 1;
+      const startY = () => 1;
+      const goalX = () => W - 2;
+      const goalY = () => H - 2;
+
+      function buildMazeGrid() {
+        gridEl.replaceChildren();
+        cells = [];
+        startCell = null;
+        goalCell = null;
+
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const cell = document.createElement('div');
+            cell.className = 'maze-cell';
+
+            const isBoundary =
+              x === 0 || x === W - 1 || y === 0 || y === H - 1;
+
+            cell.classList.add(
+              isBoundary || maze[y][x] === '#' ? 'wall' : 'path'
+            );
+
+            if (x === startX() && y === startY()) {
+              cell.classList.add('start');
+              startCell = cell;
+            }
+
+            if (x === goalX() && y === goalY()) {
+              cell.classList.add('goal');
+              goalCell = cell;
+            }
+
+            cells.push(cell);
+            gridEl.appendChild(cell);
+          }
+        }
+      }
+
+      function setupMaze() {
+        calculateMazeDimensions();
+        calculateCellSize();
+        generateMaze();
+        applyMazeSize();
+        buildMazeGrid();
+      }
+
+      // ---------------------------------------------------------
+      // PLAYER / GAME STATE
+      // ---------------------------------------------------------
+
+      let playerX = 1;
+      let playerY = 1;
+      let hasStarted = false;
+      let gameCompleted = false;
+
+      let startMarker = null;
+      let endMarker = null;
+      let playerMarker = null;
+
+      function idx(x, y) {
+        return y * W + x;
+      }
+
+      function isWall(x, y) {
+        if (x < 0 || x >= W || y < 0 || y >= H) return true;
+        return maze[y][x] === '#';
+      }
+
+      function move(dx, dy) {
+        if (gameCompleted) return;
+
+        const nx = playerX + dx;
+        const ny = playerY + dy;
+
+        if (isWall(nx, ny)) return;
+
+        playerX = nx;
+        playerY = ny;
+
+        positionPlayerMarker();
+
+        if (nx === goalX() && ny === goalY()) {
+          handleGoalReached();
+        }
+      }
+
+      function handleGoalReached() {
+        gameCompleted = true;
+        stopDragging();
+        animateFogExpandToRevealMaze();
+
+        if (heroCta) heroCta.classList.add('visible');
+
+        if (startMarker) {
+          startMarker.textContent = isMobile() ? 'S' : 'START AGAIN';
+          startMarker.style.pointerEvents = 'auto';
+        }
+      }
+
+      function resetMaze() {
+        generateMaze();
+        buildMazeGrid();
+
+        playerX = 1;
+        playerY = 1;
+        hasStarted = false;
+        gameCompleted = false;
+        dragging = false;
+
+        if (playerMarker) {
+          playerMarker.classList.remove('active', 'dragging');
+        }
+
+        if (startMarker) {
+          startMarker.textContent = isMobile() ? 'S' : 'START';
+          startMarker.style.pointerEvents = 'auto';
+        }
+
+        if (endMarker) {
+          endMarker.style.pointerEvents = 'auto';
+        }
+
+        positionStartMarker();
+        positionEndMarker();
+        positionPlayerMarker();
+      }
+
+      // ---------------------------------------------------------
+      // MARKERS
+      // ---------------------------------------------------------
+
+      function createStartMarker() {
+        startMarker = document.createElement('div');
+        startMarker.className = 'start-marker';
+        startMarker.textContent = isMobile() ? 'S' : 'START';
+        container.appendChild(startMarker);
+
+        startMarker.addEventListener('click', () => {
+          if (gameCompleted) {
+            resetMaze();
+            animateFogToBase();
+          } else {
+            resetFogInstantToBase();
+          }
+
+          hasStarted = true;
+
+          if (playerMarker) {
+            playerMarker.classList.add('active');
+            positionPlayerMarker();
+          }
+
+          startMarker.style.pointerEvents = 'none';
+          if (endMarker) endMarker.style.pointerEvents = 'none';
+        });
+      }
+
+      function createEndMarker() {
+        endMarker = document.createElement('div');
+        endMarker.className = 'end-marker';
+        endMarker.textContent = isMobile() ? 'E' : 'END';
+        container.appendChild(endMarker);
+      }
+
+      function createPlayerMarker() {
+        playerMarker = document.createElement('div');
+        playerMarker.className = 'player-marker';
+        container.appendChild(playerMarker);
+      }
+
+      function positionMarker(marker, cell) {
+        if (!marker || !cell) return;
+
+        const cellRect = cell.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+
+        marker.style.left = `${cellRect.left - containerRect.left}px`;
+        marker.style.top = `${cellRect.top - containerRect.top}px`;
+        marker.style.width = `${cellRect.width}px`;
+        marker.style.height = `${cellRect.height}px`;
+      }
+
+      function positionStartMarker() {
+        positionMarker(startMarker, startCell);
+      }
+
+      function positionEndMarker() {
+        positionMarker(endMarker, goalCell);
+      }
+
+      function positionPlayerMarker() {
+        if (!playerMarker) return;
+        positionMarker(playerMarker, cells[idx(playerX, playerY)]);
+      }
+
+      // ---------------------------------------------------------
+      // FOG
+      // ---------------------------------------------------------
+
+      let currentInnerRadius = 0;
+      let currentOuterRadius = 0;
+      let fogAnimationFrame = null;
+      let lastFogScreenX = null;
+      let lastFogScreenY = null;
+
+      const FOG_SPEED_FACTOR = 50;
+
+      function getBaseFogRadii() {
+        return isMobile()
+          ? { inner: 40, outer: 80 }
+          : { inner: 90, outer: 180 };
+      }
+
+      function renderFogAt(screenX, screenY) {
+        const r = container.getBoundingClientRect();
+        const x = screenX - r.left;
+        const y = screenY - r.top;
+
+        fogEl.style.background = `radial-gradient(circle ${currentOuterRadius}px at ${x}px ${y}px, transparent 0, transparent ${currentInnerRadius}px, var(--fog-dark) ${currentOuterRadius}px)`;
+
+        const tr = titleEl.getBoundingClientRect();
+        const tx = screenX - tr.left;
+        const ty = screenY - tr.top;
+
+        const mask = `radial-gradient(circle ${currentOuterRadius}px at ${tx}px ${ty}px, transparent 0, transparent ${Math.max(0, currentOuterRadius - 20)}px, black ${currentOuterRadius}px)`;
+
+        titleEl.style.webkitMaskImage = mask;
+        titleEl.style.maskImage = mask;
+      }
+
+      function getFogOrigin() {
+        if (lastFogScreenX !== null && lastFogScreenY !== null) {
+          return { x: lastFogScreenX, y: lastFogScreenY };
+        }
+
+        const rect = container.getBoundingClientRect();
+        return {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2
+        };
+      }
+
+      function applyFog(screenX, screenY) {
+        lastFogScreenX = screenX;
+        lastFogScreenY = screenY;
+        renderFogAt(screenX, screenY);
+      }
+
+      function animateFogTo(targetInner, targetOuter) {
+        const origin = getFogOrigin();
+
+        if (fogAnimationFrame) {
+          cancelAnimationFrame(fogAnimationFrame);
+        }
+
+        function step() {
+          const dInner = targetInner - currentInnerRadius;
+          const dOuter = targetOuter - currentOuterRadius;
+
+          if (Math.abs(dInner) < 1 && Math.abs(dOuter) < 1) {
+            currentInnerRadius = targetInner;
+            currentOuterRadius = targetOuter;
+            renderFogAt(lastFogScreenX ?? origin.x, lastFogScreenY ?? origin.y);
+            fogAnimationFrame = null;
+            return;
+          }
+
+          currentInnerRadius += dInner / FOG_SPEED_FACTOR;
+          currentOuterRadius += dOuter / FOG_SPEED_FACTOR;
+
+          renderFogAt(lastFogScreenX ?? origin.x, lastFogScreenY ?? origin.y);
+          fogAnimationFrame = requestAnimationFrame(step);
+        }
+
+        fogAnimationFrame = requestAnimationFrame(step);
+      }
+
+      function animateFogExpandToRevealMaze() {
+        const rect = container.getBoundingClientRect();
+        const maxDistance = Math.hypot(rect.width, rect.height);
+        animateFogTo(maxDistance + 20, maxDistance + 40);
+      }
+
+      function animateFogToBase() {
+        const { inner, outer } = getBaseFogRadii();
+        animateFogTo(inner, outer);
+      }
+
+      function resetFogInstantToBase() {
+        if (fogAnimationFrame) {
+          cancelAnimationFrame(fogAnimationFrame);
+          fogAnimationFrame = null;
+        }
+
+        const { inner, outer } = getBaseFogRadii();
+        currentInnerRadius = inner;
+        currentOuterRadius = outer;
+
+        const origin = getFogOrigin();
+        renderFogAt(origin.x, origin.y);
+      }
+
+      function initializeFog() {
+        const { inner, outer } = getBaseFogRadii();
+        currentInnerRadius = inner;
+        currentOuterRadius = outer;
+
+        const rect = container.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        lastFogScreenX = cx;
+        lastFogScreenY = cy;
+        renderFogAt(cx, cy);
+      }
+
+      // ---------------------------------------------------------
+      // PLAYER DRAGGING
+      // ---------------------------------------------------------
+
+      let dragging = false;
+      let lastX = 0;
+      let lastY = 0;
+      let accX = 0;
+      let accY = 0;
+
+      function cellInfo() {
+        return {
+          cw: cellSize,
+          ch: cellSize
+        };
+      }
+
+      function dragMove(cx, cy) {
+        const { cw, ch } = cellInfo();
+
+        accX += cx - lastX;
+        accY += cy - lastY;
+
+        lastX = cx;
+        lastY = cy;
+
+        while (true) {
+          const stepX = Math.abs(accX) >= cw;
+          const stepY = Math.abs(accY) >= ch;
+
+          if (!stepX && !stepY) break;
+
+          if (stepX && (!stepY || Math.abs(accX / cw) >= Math.abs(accY / ch))) {
+            const dir = accX > 0 ? 1 : -1;
+            move(dir, 0);
+            accX -= dir * cw;
+          } else {
+            const dir = accY > 0 ? 1 : -1;
+            move(0, dir);
+            accY -= dir * ch;
+          }
+        }
+      }
+
+      function activateDragging(cx, cy) {
+        if (!hasStarted || gameCompleted) return;
+
+        dragging = true;
+        playerMarker.classList.add('dragging');
+        lastX = cx;
+        lastY = cy;
+        accX = 0;
+        accY = 0;
+      }
+
+      function stopDragging() {
+        dragging = false;
+        if (playerMarker) playerMarker.classList.remove('dragging');
+      }
+
+      // ---------------------------------------------------------
+      // POINTER / TOUCH EVENTS
+      // ---------------------------------------------------------
+
+      container.addEventListener('mousemove', e => {
+        applyFog(e.clientX, e.clientY);
+      });
+
+      container.addEventListener('touchmove', e => {
+        const t = e.touches[0];
+        if (t) applyFog(t.clientX, t.clientY);
+      }, { passive: true });
+
+      document.addEventListener('mousemove', e => {
+        if (!dragging) return;
+        if (e.buttons === 0) {
+          stopDragging();
+          return;
+        }
+        dragMove(e.clientX, e.clientY);
+      });
+
+      document.addEventListener('touchmove', e => {
+        if (!dragging) return;
+        const t = e.touches[0];
+        if (t) dragMove(t.clientX, t.clientY);
+      }, { passive: true });
+
+      document.addEventListener('mouseup', stopDragging);
+      document.addEventListener('touchend', stopDragging, { passive: true });
+
+      // ---------------------------------------------------------
+      // RESIZE
+      // ---------------------------------------------------------
+
+      let resizeTimer = null;
+
+      function resizeMaze() {
+        const oldW = W;
+        const oldH = H;
+
+        calculateMazeDimensions();
+        calculateCellSize();
+
+        const dimensionsChanged = oldW !== W || oldH !== H;
+
+        if (dimensionsChanged) {
+          playerX = 1;
+          playerY = 1;
+          hasStarted = false;
+          gameCompleted = false;
+          dragging = false;
+
+          generateMaze();
+          buildMazeGrid();
+
+          if (startMarker) {
+            startMarker.textContent = isMobile() ? 'S' : 'START';
+            startMarker.style.pointerEvents = 'auto';
+          }
+
+          if (endMarker) endMarker.style.pointerEvents = 'auto';
+          if (playerMarker) playerMarker.classList.remove('active', 'dragging');
+        }
+
+        applyMazeSize();
+        positionStartMarker();
+        positionEndMarker();
+        positionPlayerMarker();
+
+        const origin = getFogOrigin();
+        lastFogScreenX = origin.x;
+        lastFogScreenY = origin.y;
+        renderFogAt(origin.x, origin.y);
+      }
+
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resizeMaze, 100);
+      });
+
+      // ---------------------------------------------------------
+      // SETUP
+      // ---------------------------------------------------------
+
+      setupMaze();
+      createStartMarker();
+      createEndMarker();
+      createPlayerMarker();
+
+      playerMarker.addEventListener('mousedown', e => {
+        e.stopPropagation();
+        activateDragging(e.clientX, e.clientY);
+      });
+
+      playerMarker.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        if (!t) return;
+        e.stopPropagation();
+        activateDragging(t.clientX, t.clientY);
+      }, { passive: true });
+
+      positionStartMarker();
+      positionEndMarker();
+      positionPlayerMarker();
+      initializeFog();
+    })();
+
+  </script>
+
+  <script type="module" src="js/components.js"></script>
+
+</body>
+
+</html>

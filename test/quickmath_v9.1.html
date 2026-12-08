@@ -1,0 +1,3547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>QuickMath v9.1 — Speed Challenge</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101827;
+      --panel: #172235;
+      --panel-soft: #1d2b40;
+      --muted: #a9b5c7;
+      --text: #f8fafc;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --orange: #d97706;
+      --purple: #9333ea;
+      --red: #dc2626;
+      --border: rgba(255,255,255,.12);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, select { font: inherit; }
+    button { color: inherit; }
+    .app {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 320px;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #1d2d47 0%, var(--bg) 62%);
+    }
+
+    /* Gameplay layout */
+    .question-area {
+      position: relative;
+      flex: 0 0 50%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vh, 30px) clamp(16px, 4vw, 48px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .hud {
+      position: absolute;
+      top: clamp(14px, 3vh, 26px);
+      left: clamp(16px, 4vw, 48px);
+      right: clamp(16px, 4vw, 48px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .hud-label {
+      color: var(--muted);
+      font-size: clamp(11px, 1.5vw, 13px);
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .timer-wrap { text-align: right; }
+    .timer-mode {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(18px, 2.8vw, 25px);
+      font-weight: 750;
+      letter-spacing: .04em;
+    }
+    .progress-track {
+      position: absolute;
+      left: clamp(16px, 4vw, 48px);
+      right: clamp(16px, 4vw, 48px);
+      top: clamp(51px, 8vh, 68px);
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255,255,255,.12);
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: #60a5fa;
+      transition: width .12s linear;
+    }
+    .question {
+      margin: 20px 0 0;
+      text-align: center;
+      font-size: clamp(36px, 9vw, 108px);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -.055em;
+      font-variant-numeric: tabular-nums;
+    }
+    .question-hint {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: clamp(12px, 1.7vw, 15px);
+    }
+    .comparison-stimulus { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: clamp(12px, 3vw, 38px); margin-top: 18px; color: #dbeafe; font-size: clamp(22px, 4.3vw, 42px); font-weight: 850; font-variant-numeric: tabular-nums; text-align: center; }
+    .comparison-stimulus.visible { display: flex; }
+    .comparison-stimulus span { min-width: 54px; max-width: 100%; padding: 7px 12px; border-bottom: 2px solid rgba(147,197,253,.45); overflow-wrap: anywhere; }
+    .comparison-stimulus .versus { min-width: 0; padding: 0; border: 0; color: #7890ad; font-size: 12px; font-weight: 800; letter-spacing: .12em; }
+    .options-area {
+      flex: 0 0 50%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 3px;
+      background: var(--bg);
+    }
+    .option {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      padding: 14px;
+      border: 0;
+      color: white;
+      cursor: pointer;
+      transition: filter .12s ease, transform .08s ease;
+      outline-offset: -5px;
+    }
+    .option:hover { filter: brightness(1.1); }
+    .option:active { filter: brightness(.88); transform: scale(.99); }
+    .option:focus-visible { outline: 4px solid white; outline-offset: -7px; }
+    .option .value {
+      font-size: clamp(34px, 7vw, 76px);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .option .key-hint {
+      position: absolute;
+      bottom: clamp(12px, 2.4vh, 22px);
+      font-size: clamp(11px, 1.5vw, 14px);
+      font-weight: 750;
+      letter-spacing: .08em;
+      opacity: .84;
+    }
+    .left { background: var(--blue); grid-column: 1; grid-row: 1 / 3; }
+    .right { background: var(--purple); grid-column: 3; grid-row: 1 / 3; }
+    .middle-top { background: var(--green); grid-column: 2; grid-row: 1; }
+    .middle-bottom { background: var(--orange); grid-column: 2; grid-row: 2; }
+    .options-area.two-option-layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .two-left { background: var(--blue); grid-column: 1; grid-row: 1; }
+    .two-right { background: var(--green); grid-column: 2; grid-row: 1; }
+    .three-left { background: var(--blue); grid-column: 1; grid-row: 1 / 3; }
+    .three-middle { background: var(--green); grid-column: 2; grid-row: 1 / 3; }
+    .three-right { background: var(--orange); grid-column: 3; grid-row: 1 / 3; }
+
+    /* Full-screen overlays and dialogs */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(12px, 3vh, 28px);
+      background: rgba(8, 14, 25, .9);
+      backdrop-filter: blur(12px);
+      overflow-y: auto;
+    }
+    .screen[hidden] { display: none; }
+    .dialog {
+      width: min(560px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
+      padding: clamp(22px, 4vw, 38px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: var(--panel);
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(0,0,0,.38);
+    }
+    .eyebrow {
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .dialog h1 {
+      margin: 12px 0 10px;
+      font-size: clamp(34px, 7vw, 52px);
+      line-height: 1;
+      letter-spacing: -.05em;
+    }
+    .dialog-intro {
+      margin: 0 auto 24px;
+      max-width: 430px;
+      color: var(--muted);
+      line-height: 1.5;
+      font-size: 14px;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 0 0 16px;
+      text-align: left;
+    }
+    .setting { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .setting label {
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 750;
+    }
+    .setting select {
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 34px 11px 12px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 10px;
+      background: #0f1a2b;
+      color: var(--text);
+      font: inherit;
+      font-weight: 700;
+      color-scheme: dark;
+    }
+    .setting select:focus-visible, .filter-button:focus-visible, .primary-button:focus-visible,
+    .secondary-button:focus-visible, .option:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 2px;
+    }
+    .setting small { color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .mix-preview {
+      margin: 2px 0 18px;
+      padding: 13px 14px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      background: rgba(255,255,255,.035);
+      text-align: left;
+    }
+    .mix-title {
+      margin-bottom: 9px;
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .mix-bar { display: flex; height: 9px; overflow: hidden; border-radius: 20px; background: rgba(255,255,255,.08); }
+    .mix-easy { background: var(--green); }
+    .mix-medium { background: var(--orange); }
+    .mix-hard { background: var(--red); }
+    .mix-legend { display: flex; flex-wrap: wrap; gap: 9px 16px; margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .mix-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .keyboard-guide {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin: 0 auto 20px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 25px;
+      min-height: 23px;
+      padding: 2px 6px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .primary-button, .secondary-button {
+      min-height: 46px;
+      padding: 13px 22px;
+      border: 0;
+      border-radius: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: filter .12s ease, background .12s ease;
+    }
+    .primary-button { background: var(--blue); color: white; box-shadow: 0 8px 24px rgba(37,99,235,.25); }
+    .primary-button:hover { background: #3475ff; }
+    .primary-button:disabled { cursor: not-allowed; filter: grayscale(.35); }
+    .secondary-button { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid var(--border); }
+    .secondary-button:hover { background: rgba(255,255,255,.13); }
+    .button-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+    .countdown-number {
+      margin: 12px 0 0;
+      font-size: clamp(80px, 20vw, 140px);
+      font-weight: 900;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-page settings */
+    .settings-page {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: clamp(18px, 3.2vh, 36px) clamp(16px, 4vw, 56px) 28px;
+      background: radial-gradient(ellipse at 50% 0%, #203552 0%, #101827 58%);
+    }
+    .settings-page[hidden] { display: none; }
+    .settings-content { width: min(1180px, 100%); margin: 0 auto; }
+    .settings-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
+    .settings-header h1 { margin: 8px 0 9px; font-size: clamp(38px, 6vw, 58px); line-height: 1; letter-spacing: -.055em; }
+    .settings-header p { max-width: 700px; margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .settings-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+    .settings-main { display: grid; gap: 22px; min-width: 0; }
+    .settings-card { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; min-width: 0; }
+    .settings-card h2 { margin: 0 0 15px; font-size: 18px; letter-spacing: -.02em; }
+    .settings-card .section-description { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; text-align: left; }
+    .setting { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .setting label { color: #e2e8f0; font-size: 13px; font-weight: 750; }
+    .setting select { width: 100%; min-height: 48px; padding: 11px 34px 11px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: #0f1a2b; color: var(--text); font: inherit; font-weight: 700; color-scheme: dark; }
+    .setting select:focus-visible, .filter-button:focus-visible, .primary-button:focus-visible, .secondary-button:focus-visible, .option:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+
+    .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .category-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 17px;
+      background: linear-gradient(155deg, rgba(31,48,72,.96), rgba(19,31,49,.96));
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, transform .16s ease, box-shadow .16s ease;
+    }
+    .category-card:hover { transform: translateY(-2px); border-color: rgba(147,197,253,.45); }
+    .category-card.is-selected { border-color: rgba(96,165,250,.9); box-shadow: 0 0 0 1px rgba(59,130,246,.2), 0 12px 30px rgba(0,0,0,.16); }
+    .category-card.is-partial { border-color: rgba(96,165,250,.62); background: linear-gradient(155deg, rgba(31,48,72,.98), rgba(21,39,64,.98)); }
+    .category-check { position: absolute; z-index: 2; top: 13px; right: 13px; width: 20px; height: 20px; margin: 0; accent-color: #3b82f6; cursor: pointer; }
+    .category-art { display: flex; align-items: center; justify-content: center; width: 100%; height: 116px; padding: 17px; overflow: hidden; background: radial-gradient(ellipse at 50% 70%, rgba(59,130,246,.2), transparent 68%); }
+    .category-art svg { width: 100%; height: 100%; max-width: 270px; display: block; }
+    .category-copy { display: flex; flex-direction: column; gap: 6px; padding: 0 18px 14px; }
+    .category-copy strong { font-size: 16px; letter-spacing: -.015em; }
+    .category-copy small { color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .category-state { display: inline-flex; align-items: center; gap: 6px; margin-top: 5px; color: #93c5fd; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .category-state::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+    .category-card.is-selected .category-state::before { background: #60a5fa; }
+    .category-card.is-partial .category-state::before { background: #fbbf24; }
+
+    .subtype-section { padding-top: 24px; border-top: 1px solid rgba(255,255,255,.1); }
+    .subtype-heading-row { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 12px; }
+    .subtype-heading-row h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
+    .difficulty-key { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
+    .difficulty-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 19px; padding: 0 5px; border-radius: 5px; font-size: 9px; line-height: 1; font-weight: 900; }
+    .difficulty-badge.easy { color: #86efac; background: rgba(22,163,74,.15); }
+    .difficulty-badge.medium { color: #fcd34d; background: rgba(217,119,6,.16); }
+    .difficulty-badge.hard { color: #fca5a5; background: rgba(220,38,38,.16); }
+    .subtype-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .subtype-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      min-height: 58px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 11px;
+      background: rgba(255,255,255,.035);
+      cursor: pointer;
+      transition: border-color .14s ease, background .14s ease, opacity .14s ease;
+    }
+    .subtype-option:hover:not(.is-disabled) { border-color: rgba(147,197,253,.42); background: rgba(255,255,255,.06); }
+    .subtype-option:has(input:checked) { border-color: rgba(59,130,246,.55); background: rgba(37,99,235,.12); }
+    .subtype-option.is-disabled { cursor: not-allowed; opacity: .43; }
+    .subtype-option input { width: 17px; height: 17px; flex: 0 0 auto; margin: 0; accent-color: #3b82f6; }
+    .subtype-copy { display: flex; flex: 1 1 auto; flex-direction: column; gap: 3px; min-width: 0; }
+    .subtype-copy strong { color: #eaf1fb; font-size: 11px; line-height: 1.3; font-weight: 750; }
+    .subtype-copy small { color: #8294ad; font-size: 9px; line-height: 1.2; }
+    .subtype-badges { display: flex; flex: 0 0 auto; gap: 3px; margin-left: auto; }
+    .subtype-badges .difficulty-badge { min-width: 17px; height: 17px; padding: 0 3px; font-size: 8px; }
+    .settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 18px; }
+    .settings-error { min-height: 16px; color: #fca5a5; font-size: 11px; }
+
+    .info-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 42px; height: 42px; margin-top: 5px; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; background: rgba(255,255,255,.06); color: #eaf2ff; cursor: pointer; transition: background .15s ease, border-color .15s ease; }
+    .info-button span { display: block; width: 19px; height: 19px; border: 1.5px solid currentColor; border-radius: 50%; font-family: Georgia, serif; font-size: 14px; font-weight: 700; line-height: 17px; text-align: center; }
+    .info-button:hover, .info-close-button:hover { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.42); }
+    .info-modal-overlay { z-index: 20; }
+    .info-dialog { display: flex; flex-direction: column; width: min(820px, 100%); max-height: min(90vh, 900px); text-align: left; }
+    .info-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+    .info-dialog-header h2 { margin: 7px 0 0; font-size: clamp(25px, 5vw, 34px); letter-spacing: -.04em; }
+    .info-close-button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 50%; background: rgba(255,255,255,.06); color: white; font-size: 25px; line-height: 1; cursor: pointer; }
+    .info-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; overflow-y: auto; padding: 1px 4px 2px 1px; }
+    .info-section { min-width: 0; padding: 17px; border: 1px solid rgba(255,255,255,.09); border-radius: 13px; background: rgba(255,255,255,.025); }
+    .info-section h3 { margin: 0 0 14px; font-size: 14px; }
+    .info-note { margin: 12px 0 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .info-type-list { display: grid; gap: 11px; }
+    .info-type-list div { display: grid; gap: 3px; }
+    .info-type-list strong { font-size: 12px; }
+    .info-type-list span { color: var(--muted); font-size: 11px; line-height: 1.45; }
+    .info-section .mix-preview { margin: 15px 0 0; }
+
+    .settings-header { margin-bottom: 25px; }
+    .settings-header h1 { margin: 8px 0 9px; font-size: clamp(38px, 6vw, 58px); line-height: 1; letter-spacing: -.055em; }
+    .settings-header p { max-width: 700px; margin: 0; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .settings-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
+    .settings-main, .settings-side { display: grid; gap: 16px; min-width: 0; }
+    .settings-card { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    .settings-card h2 { margin: 0 0 5px; font-size: 17px; letter-spacing: -.02em; }
+    .settings-card .section-description { margin: 0 0 16px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .settings-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; margin: 0; text-align: left; }
+    .setting { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .setting label { color: #e2e8f0; font-size: 13px; font-weight: 750; }
+    .setting select { width: 100%; min-height: 46px; padding: 11px 34px 11px 12px; border: 1px solid rgba(255,255,255,.16); border-radius: 10px; background: #0f1a2b; color: var(--text); font: inherit; font-weight: 700; color-scheme: dark; }
+    .setting select:focus-visible, .filter-button:focus-visible, .primary-button:focus-visible, .secondary-button:focus-visible, .option:focus-visible { outline: 3px solid #93c5fd; outline-offset: 2px; }
+    .setting small { color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .type-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .type-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 2px; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+    .type-card:has(input:checked) strong { color: #93c5fd; }
+    .type-card input, .property-chip input { accent-color: #3b82f6; width: 17px; height: 17px; flex: 0 0 auto; margin: 2px 0 0; }
+    .type-card strong { display: block; margin-bottom: 0; font-size: 13px; }
+    .type-card small { display: block; color: var(--muted); font-size: 10px; line-height: 1.35; }
+    .property-area { margin-top: 16px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.09); }
+    .property-area.disabled { opacity: .45; }
+    .property-heading { margin: 0 0 9px; color: #e2e8f0; font-size: 12px; font-weight: 800; }
+    .property-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .property-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 2px; border: 0; border-radius: 0; background: transparent; color: #e2e8f0; font-size: 12px; cursor: pointer; }
+    .property-chip:has(input:checked) { color: #86efac; }
+    .property-chip[hidden] { display: none; }
+    .property-chip input { width: 14px; height: 14px; margin: 0; }
+    .mix-preview { margin: 13px 0 0; padding: 13px 14px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.035); text-align: left; }
+    .mix-title { margin-bottom: 9px; color: #e2e8f0; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+    .mix-bar { display: flex; height: 9px; overflow: hidden; border-radius: 20px; background: rgba(255,255,255,.08); }
+    .mix-easy { background: var(--green); }
+    .mix-medium { background: var(--orange); }
+    .mix-hard { background: var(--red); }
+    .mix-legend { display: flex; flex-wrap: wrap; gap: 9px 16px; margin-top: 9px; color: var(--muted); font-size: 11px; }
+    .mix-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .difficulty-rules { display: grid; gap: 9px; }
+    .difficulty-rule { display: grid; grid-template-columns: 62px 1fr; gap: 9px; align-items: start; font-size: 11px; line-height: 1.45; color: var(--muted); }
+    .difficulty-rule strong { color: #f8fafc; }
+    .settings-note { margin: 12px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
+    .keyboard-guide { display: flex; flex-wrap: wrap; gap: 7px 13px; color: var(--muted); font-size: 11px; }
+    .keycap { display: inline-flex; align-items: center; justify-content: center; min-width: 25px; min-height: 23px; padding: 2px 6px; border: 1px solid rgba(255,255,255,.2); border-bottom-width: 2px; border-radius: 6px; color: #f8fafc; font-size: 10px; font-weight: 800; }
+    .settings-footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 17px; }
+    .settings-error { min-height: 16px; color: #fca5a5; font-size: 11px; }
+    .primary-button, .secondary-button { min-height: 46px; padding: 13px 22px; border: 0; border-radius: 12px; font-weight: 800; cursor: pointer; transition: filter .12s ease, background .12s ease; }
+    .primary-button { background: var(--blue); color: white; box-shadow: 0 8px 24px rgba(37,99,235,.25); }
+    .primary-button:hover { background: #3475ff; }
+    .primary-button:disabled { cursor: not-allowed; filter: grayscale(.35); }
+    .secondary-button { background: rgba(255,255,255,.08); color: #e2e8f0; border: 1px solid var(--border); }
+    .secondary-button:hover { background: rgba(255,255,255,.13); }
+    .button-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
+    .countdown-number { margin: 12px 0 0; font-size: clamp(80px, 20vw, 140px); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+    .question.prompt-question { max-width: 900px; font-size: clamp(23px, 4.1vw, 48px); line-height: 1.16; letter-spacing: -.035em; }
+    .option.compact-answer .value { font-size: clamp(19px, 3.2vw, 34px); line-height: 1.2; letter-spacing: -.02em; }
+    .option.text-answer .value { font-size: clamp(17px, 2.8vw, 29px); }
+
+    /* Results */
+    .result-dialog { width: min(700px, 100%); }
+    .result-score {
+      margin: 12px 0 4px;
+      font-size: clamp(54px, 12vw, 82px);
+      line-height: 1;
+      font-weight: 850;
+      letter-spacing: -.06em;
+      font-variant-numeric: tabular-nums;
+    }
+    .result-caption { color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .13em; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 22px 0;
+      text-align: left;
+    }
+    .stat {
+      min-width: 0;
+      padding: 13px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.055);
+    }
+    .stat strong {
+      display: block;
+      overflow-wrap: anywhere;
+      font-size: clamp(18px, 4vw, 25px);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat span { color: var(--muted); font-size: 11px; }
+    .section-heading { margin: 21px 0 12px; text-align: left; font-size: 14px; font-weight: 800; }
+    .difficulty-breakdown { display: grid; gap: 10px; text-align: left; }
+    .difficulty-row {
+      padding: 12px 13px;
+      border: 1px solid rgba(255,255,255,.07);
+      border-radius: 11px;
+      background: rgba(255,255,255,.025);
+    }
+    .difficulty-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .difficulty-name { font-size: 13px; font-weight: 800; }
+    .difficulty-numbers { color: #e2e8f0; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .breakdown-track { height: 7px; overflow: hidden; border-radius: 20px; background: rgba(255,255,255,.1); }
+    .breakdown-fill { height: 100%; border-radius: inherit; }
+    .difficulty-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; color: var(--muted); font-size: 10px; }
+    .empty-breakdown { color: var(--muted); font-size: 12px; }
+
+    /* Review screen */
+    .review-dialog {
+      display: flex;
+      flex-direction: column;
+      width: min(900px, 100%);
+      max-height: 100%;
+      min-height: min(500px, 100%);
+      padding: clamp(16px, 3vw, 28px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: var(--panel);
+      box-shadow: 0 24px 80px rgba(0,0,0,.38);
+      text-align: left;
+    }
+    .review-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .review-header h2 { margin: 5px 0 0; font-size: clamp(23px, 5vw, 32px); letter-spacing: -.04em; }
+    .review-subtitle { margin-top: 5px; color: var(--muted); font-size: 12px; }
+    .review-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 13px; }
+    .filter-button {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      background: rgba(255,255,255,.04);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .filter-button[aria-pressed="true"] { border-color: rgba(96,165,250,.7); background: rgba(37,99,235,.22); color: white; }
+    .review-list { min-height: 0; flex: 1; overflow-y: auto; padding-right: 4px; }
+    .review-card {
+      margin-bottom: 10px;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 13px;
+      background: rgba(255,255,255,.035);
+    }
+    .review-card[hidden] { display: none; }
+    .review-card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .review-number { font-size: 12px; font-weight: 800; }
+    .review-meta { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .status-pill { padding: 4px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; }
+    .status-correct { background: rgba(22,163,74,.16); color: #86efac; }
+    .status-incorrect { background: rgba(220,38,38,.16); color: #fca5a5; }
+    .status-unanswered { background: rgba(148,163,184,.14); color: #cbd5e1; }
+    .review-expression { margin: 12px 0; text-align: center; font-size: clamp(23px, 5vw, 32px); font-weight: 850; letter-spacing: -.04em; }
+    .review-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .review-option {
+      min-width: 0;
+      padding: 9px 7px;
+      border: 1px solid rgba(255,255,255,.1);
+      border-radius: 9px;
+      background: rgba(255,255,255,.035);
+      text-align: center;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    .review-option.selected-wrong { border-color: rgba(239,68,68,.75); background: rgba(220,38,38,.17); color: #fecaca; }
+    .review-option.correct-answer { border-color: rgba(34,197,94,.75); background: rgba(22,163,74,.17); color: #bbf7d0; }
+    .review-option.selected-correct { outline: 2px solid rgba(34,197,94,.55); outline-offset: 1px; }
+    .review-option-label { display: block; margin-bottom: 3px; font-size: 9px; font-weight: 800; letter-spacing: .08em; opacity: .75; text-transform: uppercase; }
+    .review-details { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 11px; color: var(--muted); font-size: 11px; }
+    .review-details strong { color: #f8fafc; }
+    .review-empty { padding: 28px 12px; color: var(--muted); text-align: center; font-size: 13px; }
+    .review-footer { display: flex; justify-content: flex-end; padding-top: 12px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,.09); }
+
+    /* QuickMath v9: arcade audio, pause/exit controls, and richer review filters */
+    .settings-header-actions { display: flex; align-items: center; gap: 9px; flex: 0 0 auto; }
+    .sound-toggle, .game-back-button {
+      display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+      width: 42px; height: 42px; padding: 0; border: 1px solid rgba(255,255,255,.15);
+      border-radius: 12px; background: rgba(255,255,255,.055); color: #dbeafe; cursor: pointer;
+      transition: background .14s ease, border-color .14s ease, transform .1s ease;
+    }
+    .sound-toggle:hover, .game-back-button:hover { background: rgba(59,130,246,.16); border-color: rgba(147,197,253,.5); }
+    .sound-toggle:active, .game-back-button:active { transform: scale(.96); }
+    .sound-toggle svg, .game-back-button svg { width: 21px; height: 21px; display: block; }
+    .sound-toggle svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .game-back-button { width: 36px; height: 36px; border-radius: 10px; }
+    .game-back-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .hud-left-group, .hud-right-group { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .hud-right-group { gap: 13px; }
+    .exit-dialog .button-row { margin-top: 24px; }
+    .exit-dialog .button-row button { min-width: 145px; }
+
+    /* QuickMath v9.1: rapid edge vignette for answer feedback */
+    .answer-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .answer-vignette::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+    .answer-vignette.correct::before {
+      background: radial-gradient(ellipse at center,
+        rgba(0,0,0,0) 43%,
+        rgba(34,197,94,.08) 70%,
+        rgba(34,197,94,.48) 100%);
+      animation: answer-vignette-flash 150ms ease-out both;
+    }
+    .answer-vignette.incorrect::before {
+      background: radial-gradient(ellipse at center,
+        rgba(0,0,0,0) 43%,
+        rgba(239,68,68,.08) 70%,
+        rgba(239,68,68,.50) 100%);
+      animation: answer-vignette-flash 150ms ease-out both;
+    }
+    @keyframes answer-vignette-flash {
+      0% { opacity: 0; }
+      22% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .review-filter-panel { display: grid; gap: 9px; margin-bottom: 12px; padding: 11px 12px; border: 1px solid rgba(255,255,255,.08); border-radius: 13px; background: rgba(255,255,255,.025); }
+    .review-filter-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 12px; }
+    .review-filter-label { min-width: 76px; color: #9fb0c7; font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+    .review-filter-controls { display: flex; flex: 1 1 auto; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .review-filter-row .filter-button, .review-subtype-controls .filter-button { padding: 7px 10px; font-size: 10px; }
+    .filter-button[data-review-difficulty="easy"][aria-pressed="true"] { border-color: rgba(74,222,128,.65); background: rgba(22,163,74,.18); color: #bbf7d0; }
+    .filter-button[data-review-difficulty="medium"][aria-pressed="true"] { border-color: rgba(251,191,36,.65); background: rgba(217,119,6,.19); color: #fde68a; }
+    .filter-button[data-review-difficulty="hard"][aria-pressed="true"] { border-color: rgba(248,113,113,.65); background: rgba(220,38,38,.18); color: #fecaca; }
+    .review-subtype-filter { border-top: 1px solid rgba(255,255,255,.07); padding-top: 8px; }
+    .review-subtype-filter summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #dbeafe; font-size: 11px; font-weight: 800; cursor: pointer; list-style: none; }
+    .review-subtype-filter summary::-webkit-details-marker { display: none; }
+    .review-subtype-filter summary::after { content: "＋"; color: #93c5fd; font-size: 15px; }
+    .review-subtype-filter[open] summary::after { content: "−"; }
+    .review-subtype-filter summary span { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .review-subtype-controls { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 9px; }
+    .review-filter-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.07); color: var(--muted); font-size: 10px; }
+    .clear-review-filters { padding: 5px 8px; border: 0; border-radius: 7px; background: transparent; color: #93c5fd; font-size: 10px; font-weight: 800; cursor: pointer; }
+    .clear-review-filters:hover { background: rgba(59,130,246,.12); }
+    .review-list { overscroll-behavior: contain; }
+    @media (max-width: 560px) {
+      .settings-header-actions { gap: 6px; }
+      .settings-header-actions .sound-toggle, .settings-header-actions .info-button { width: 38px; height: 38px; }
+      .hud-left-group, .hud-right-group { gap: 7px; }
+      .game-back-button { width: 32px; height: 32px; }
+      .hud-label { font-size: 9px; }
+      .review-filter-label { min-width: 66px; }
+      .review-filter-controls { gap: 5px; }
+      .review-filter-row .filter-button { padding: 7px 8px; }
+      .review-filter-footer { font-size: 9px; }
+    }
+
+    @media (max-height: 820px) and (min-width: 761px) {
+      .settings-page { padding-top: 15px; padding-bottom: 18px; }
+      .settings-header { margin-bottom: 15px; }
+      .settings-header h1 { font-size: 46px; margin: 6px 0 7px; }
+      .settings-main { gap: 17px; }
+      .settings-card h2 { margin-bottom: 10px; }
+      .category-art { height: 88px; padding: 10px 17px; }
+      .category-copy { gap: 4px; padding-bottom: 11px; }
+      .category-copy small { font-size: 10px; }
+      .subtype-section { padding-top: 17px; }
+      .subtype-heading-row { margin-bottom: 9px; }
+      .subtype-grid { gap: 7px; }
+      .subtype-option { min-height: 51px; padding: 6px 9px; }
+      .settings-footer { margin-top: 13px; }
+    }
+    @media (max-width: 980px) {
+      .subtype-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .category-grid { gap: 12px; }
+    }
+    @media (max-width: 760px) {
+      .settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .category-art { height: 112px; }
+      .subtype-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .info-content { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .settings-page { padding: 22px 12px 28px; }
+      .settings-header { margin-bottom: 25px; }
+      .settings-header h1 { font-size: 40px; }
+      .settings-header p { font-size: 12px; }
+      .settings-main { gap: 24px; }
+      .settings-grid { grid-template-columns: 1fr; gap: 13px; }
+      .category-grid { grid-template-columns: 1fr; gap: 11px; }
+      .category-card { display: grid; grid-template-columns: 112px minmax(0,1fr); min-height: 112px; }
+      .category-art { grid-row: 1; grid-column: 1; height: 100%; min-height: 112px; padding: 10px; }
+      .category-copy { grid-column: 2; grid-row: 1; justify-content: center; padding: 12px 42px 12px 5px; }
+      .category-copy strong { font-size: 14px; }
+      .category-check { top: 12px; right: 12px; }
+      .subtype-heading-row { align-items: flex-start; flex-direction: column; }
+      .subtype-grid { grid-template-columns: 1fr; gap: 7px; }
+      .subtype-option { min-height: 57px; }
+      .settings-footer { align-items: stretch; flex-direction: column; }
+      .settings-footer .primary-button { width: 100%; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .review-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .review-dialog { min-height: 0; }
+      .info-dialog { padding: 19px 15px; }
+      .info-content { gap: 10px; }
+    }
+    @media (max-width: 380px) {
+      .screen { padding: 8px; }
+      .dialog { padding: 19px 15px; border-radius: 18px; }
+      .setting label { font-size: 12px; }
+      .setting select { padding-left: 9px; }
+      .review-dialog { padding: 13px; }
+      .review-card { padding: 11px; }
+    }
+    @media (max-height: 520px) {
+      .question { font-size: clamp(32px, 8vh, 62px); }
+      .question-hint { margin-top: 8px; }
+      .progress-track { top: 43px; }
+      .hud { top: 8px; }
+      .dialog { padding-top: 17px; padding-bottom: 17px; }
+      .dialog h1 { font-size: 34px; margin: 8px 0; }
+      .dialog-intro { margin-bottom: 12px; }
+      .settings-grid { gap: 8px; margin-bottom: 10px; }
+      .mix-preview { margin-bottom: 10px; }
+      .keyboard-guide { margin-bottom: 12px; }
+    }
+
+    /* QuickMath settings layout and control refinements */
+    .settings-content { width: min(1320px, 100%); }
+    .round-settings-card { margin-bottom: 26px; }
+    .settings-columns { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(310px, .84fr); gap: 30px; align-items: start; }
+    .settings-main { display: grid; gap: 18px; min-width: 0; }
+    .settings-side { min-width: 0; padding-left: 24px; border-left: 1px solid rgba(255,255,255,.1); }
+    .settings-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+    .setting { gap: 9px; }
+    .setting-value-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .setting-value-row output { color: #93c5fd; font-size: 18px; line-height: 1; font-weight: 850; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .range-input {
+      display: block; width: 100%; height: 22px; margin: 4px 0 0; appearance: none; -webkit-appearance: none;
+      border: 0; border-radius: 99px; background: transparent; cursor: pointer; touch-action: pan-y;
+    }
+    .range-input::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg,#3b82f6 0%,#3b82f6 var(--range-progress,0%),rgba(255,255,255,.15) var(--range-progress,0%),rgba(255,255,255,.15) 100%); }
+    .range-input::-moz-range-track { height: 6px; border-radius: 99px; background: rgba(255,255,255,.15); }
+    .range-input::-moz-range-progress { height: 6px; border-radius: 99px; background: #3b82f6; }
+    .range-input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -6px; appearance: none; -webkit-appearance: none; border: 3px solid #dbeafe; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 0 4px rgba(59,130,246,.17); }
+    .range-input::-moz-range-thumb { width: 13px; height: 13px; border: 3px solid #dbeafe; border-radius: 50%; background: #3b82f6; box-shadow: 0 0 0 4px rgba(59,130,246,.17); }
+    .range-input:focus-visible { outline: 2px solid #93c5fd; outline-offset: 5px; }
+    .range-input:disabled { opacity: .35; cursor: not-allowed; }
+    .range-scale, .difficulty-scale { display: flex; justify-content: space-between; color: #8294ad; font-size: 10px; font-weight: 650; }
+    .difficulty-scale span:nth-child(2) { transform: translateX(-3px); }
+    .no-time-toggle { align-self: flex-start; padding: 6px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 99px; background: rgba(255,255,255,.045); color: #aebbd0; font-size: 10px; font-weight: 750; cursor: pointer; transition: border-color .14s ease, background .14s ease, color .14s ease; }
+    .no-time-toggle:hover { border-color: rgba(147,197,253,.5); }
+    .no-time-toggle.is-active { border-color: rgba(96,165,250,.75); background: rgba(37,99,235,.2); color: #bfdbfe; }
+
+    .category-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; align-items: stretch; }
+    .category-card { min-height: 350px; height: 100%; border-color: rgba(255,255,255,.13); }
+    .category-card.is-selected { border-color: rgba(96,165,250,.9); background: linear-gradient(155deg,rgba(31,48,72,.99),rgba(19,36,59,.99)); }
+    .category-card.is-partial { border-color: rgba(96,165,250,.62); background: linear-gradient(155deg,rgba(31,48,72,.98),rgba(21,39,64,.98)); }
+    .category-toggle { display: flex; width: 100%; flex-direction: column; align-items: stretch; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+    .category-toggle:focus-visible { outline: 2px solid #93c5fd; outline-offset: -3px; border-radius: 15px; }
+    .category-art { height: 126px; padding: 16px 14px 9px; }
+    .category-art svg { max-width: 255px; }
+    .category-copy { gap: 6px; padding: 2px 14px 10px; }
+    .category-copy strong { font-size: 15px; }
+    .category-copy small { min-height: 30px; font-size: 10px; }
+    .category-state { margin-top: 0; font-size: 9px; }
+    .category-state::before { flex: 0 0 auto; }
+    .category-chip-list { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; padding: 0 12px 14px; margin-top: auto; }
+    .category-chip { min-height: 27px; padding: 5px 8px; border: 1px solid rgba(255,255,255,.13); border-radius: 99px; background: rgba(255,255,255,.045); color: #cbd5e1; font-size: 10px; font-weight: 700; line-height: 1.1; cursor: pointer; transition: color .14s ease,border-color .14s ease,background .14s ease,opacity .14s ease; }
+    .category-chip:hover:not(:disabled) { border-color: rgba(147,197,253,.55); }
+    .category-chip.is-selected { border-color: rgba(59,130,246,.7); background: rgba(37,99,235,.24); color: #dbeafe; }
+    .category-chip:disabled { cursor: not-allowed; opacity: .38; }
+
+    .subtype-section { padding: 0; border: 0; }
+    .subtype-heading-row { align-items: flex-start; flex-direction: column; gap: 10px; margin-bottom: 15px; }
+    .difficulty-key { gap: 6px; }
+    .subtype-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 7px; }
+    .subtype-option { display: flex; align-items: center; justify-content: space-between; min-height: 43px; gap: 10px; padding: 8px 11px; border: 1px solid rgba(255,255,255,.1); border-radius: 10px; background: rgba(255,255,255,.035); text-align: left; color: #eaf1fb; cursor: pointer; transition: border-color .14s ease,background .14s ease,opacity .14s ease; }
+    .subtype-option:hover:not(:disabled) { border-color: rgba(147,197,253,.5); background: rgba(255,255,255,.065); }
+    .subtype-option.is-selected { border-color: rgba(59,130,246,.7); background: rgba(37,99,235,.17); box-shadow: inset 0 0 0 1px rgba(59,130,246,.08); }
+    .subtype-option:disabled { cursor: not-allowed; opacity: .38; }
+    .subtype-copy { min-width: 0; }
+    .subtype-copy strong { font-size: 11px; line-height: 1.3; }
+    .subtype-badges { display: flex; flex: 0 0 auto; gap: 4px; margin-left: auto; }
+    .subtype-badges .difficulty-badge { min-width: 18px; height: 18px; padding: 0 4px; font-size: 8px; }
+    .settings-footer { margin-top: 22px; }
+
+    @media (max-width: 1020px) {
+      .settings-columns { grid-template-columns: minmax(0,1fr) minmax(285px,.8fr); gap: 20px; }
+      .settings-side { padding-left: 17px; }
+      .category-grid { gap: 9px; }
+      .category-art { height: 108px; }
+      .category-copy { padding-left: 10px; padding-right: 10px; }
+      .category-chip-list { padding-left: 9px; padding-right: 9px; gap: 5px; }
+      .category-chip { padding-left: 7px; padding-right: 7px; font-size: 9px; }
+    }
+    @media (max-width: 820px) {
+      .settings-columns { grid-template-columns: minmax(0,1fr); gap: 25px; }
+      .settings-side { padding: 22px 0 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.1); }
+      .subtype-grid { grid-template-columns: minmax(0,1fr); }
+      .subtype-option { min-height: 47px; }
+    }
+    @media (max-width: 560px) {
+      .settings-content { width: 100%; }
+      .settings-header { margin-bottom: 20px; }
+      .settings-grid { grid-template-columns: 1fr; gap: 16px; }
+      .setting { gap: 7px; }
+      .category-grid { grid-template-columns: 1fr; gap: 12px; }
+      .category-card { display: flex; flex-direction: column; min-height: 0; }
+      .category-art { display: flex; grid-row: auto; grid-column: auto; height: 118px; min-height: 0; }
+      .category-copy { grid-row: auto; grid-column: auto; justify-content: flex-start; padding: 2px 14px 10px; }
+      .category-chip-list { padding: 0 12px 13px; }
+      .subtype-grid { grid-template-columns: 1fr; }
+      .settings-footer { align-items: stretch; flex-direction: column; }
+      .settings-footer .primary-button { width: 100%; }
+    }
+
+
+    /* Show a retained choice as selected even when the current difficulty profile disables it. */
+    .category-chip:disabled.is-selected { border-color: rgba(59,130,246,.62); background: rgba(37,99,235,.14); color: #bfdbfe; opacity: .62; }
+    .subtype-option:disabled.is-selected { border-color: rgba(59,130,246,.58); background: rgba(37,99,235,.12); color: #bfdbfe; opacity: .62; }
+
+
+
+    /* QuickMath v7.3: compact, single-screen settings composition */
+    .settings-page { overflow-y: auto; padding: 14px clamp(18px, 3vw, 44px) 12px; }
+    .settings-content {
+      width: min(1320px, 100%);
+      height: 100%;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto minmax(180px, 1fr) auto;
+      gap: 11px;
+    }
+    .settings-header { align-items: center; gap: 18px; margin: 0; min-width: 0; }
+    .settings-heading-copy { flex: 1 1 auto; min-width: 0; }
+    .settings-heading-copy .eyebrow { font-size: 9px; }
+    .settings-title-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .settings-header h1 { margin: 3px 0 4px; font-size: clamp(36px, 4.2vw, 50px); }
+    .settings-header p { font-size: 12px; line-height: 1.25; }
+    .header-start-button { flex: 0 0 auto; min-height: 40px; padding: 10px 19px; border-radius: 10px; white-space: nowrap; }
+    .info-button { width: 38px; height: 38px; margin: 0; }
+
+    .settings-top-layout {
+      display: grid;
+      grid-template-columns: minmax(285px, .78fr) minmax(420px, 1.22fr);
+      gap: clamp(18px, 2.6vw, 34px);
+      align-items: start;
+      min-height: 0;
+      overflow: visible;
+    }
+    .round-settings-card {
+      align-self: start;
+      width: 100%; max-width: 430px; min-width: 0;
+      margin: 0; padding: 13px 16px;
+      border: 1px solid rgba(255,255,255,.09);
+      border-radius: 15px;
+      background: rgba(17,29,47,.46);
+    }
+    .round-settings-card h2 { margin: 0 0 12px; font-size: 15px; }
+    .round-settings-card .settings-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; }
+    .round-settings-card .setting { gap: 3px; }
+    .round-settings-card .setting-value-row { align-items: center; }
+    .round-settings-card .setting label { font-size: 11px; }
+    .round-settings-card .setting-value-row output { font-size: 14px; }
+    .round-settings-card .range-input { height: 18px; margin: 0; }
+    .round-settings-card .range-scale,
+    .round-settings-card .difficulty-scale { font-size: 9px; }
+    .round-settings-card .no-time-toggle { padding: 4px 8px; font-size: 9px; }
+    .difficulty-label-with-icons { display: inline-flex; align-items: center; gap: 7px; }
+    .difficulty-current-badges { display: inline-flex; align-items: center; gap: 3px; }
+    .difficulty-current-badges .difficulty-badge { min-width: 16px; height: 16px; padding: 0 3px; font-size: 8px; opacity: .32; filter: saturate(.55); transition: opacity .12s ease, box-shadow .12s ease, filter .12s ease; }
+    .difficulty-current-badges .difficulty-badge.is-active { opacity: 1; filter: none; box-shadow: 0 0 0 1px rgba(255,255,255,.26); }
+
+    .settings-side { min-width: 0; padding: 0 0 0 clamp(14px, 1.7vw, 22px); border-left: 1px solid rgba(255,255,255,.1); overflow: visible; }
+    .subtype-section { height: auto; min-height: 0; overflow: visible; }
+    .subtype-heading-row { align-items: center; flex-direction: row; margin: 0 0 7px; }
+    .subtype-heading-row h2 { margin: 0; font-size: 15px; }
+    .subtype-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 3px; }
+    .subtype-option { min-height: 23px; padding: 3px 8px; border-radius: 7px; }
+    .subtype-option .subtype-copy strong { font-size: 10px; line-height: 1.15; }
+    .subtype-badges { gap: 3px; }
+    .subtype-badges .difficulty-badge { min-width: 15px; height: 15px; padding: 0 3px; font-size: 7px; }
+    .subtype-option:disabled, .subtype-option.is-disabled,
+    .category-chip:disabled { opacity: 1; cursor: pointer; }
+    .settings-categories { min-width: 0; min-height: 0; }
+    .settings-categories .settings-card { display: flex; flex-direction: column; height: 100%; }
+    .settings-categories .settings-card h2 { margin: 0 0 8px; font-size: 15px; }
+    .category-grid { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; align-items: stretch; }
+    .category-card { min-height: 180px; height: 100%; border-radius: 13px; justify-content: center; }
+    .category-toggle { flex: 0 0 auto; }
+    .category-chip-list { margin-top: 8px; }
+    .category-art { height: 68px; padding: 7px 14px 3px; }
+    .category-copy { gap: 3px; padding: 0 12px 5px; }
+    .category-copy strong { font-size: 13px; }
+    .category-copy small { min-height: 0; font-size: 9px; line-height: 1.2; }
+    .category-state { font-size: 8px; }
+    .category-chip-list { gap: 4px; padding: 0 10px 9px; margin-top: 0; }
+    .category-chip { min-height: 22px; padding: 4px 7px; font-size: 9px; }
+    .settings-error { min-height: 0; margin: -4px 0 0; font-size: 10px; line-height: 1.2; }
+
+    @media (min-width: 761px) and (min-height: 780px) {
+      .settings-page { overflow: hidden; }
+    }
+    @media (max-width: 1000px) and (min-width: 761px) {
+      .settings-top-layout { grid-template-columns: minmax(250px,.72fr) minmax(360px,1.28fr); gap: 15px; }
+      .settings-side { padding-left: 12px; }
+      .subtype-option { min-height: 22px; }
+      .category-chip { font-size: 8px; padding-inline: 5px; }
+    }
+    @media (max-width: 760px) {
+      .settings-page { overflow-y: auto; padding: 18px 14px 24px; }
+      .settings-content { height: auto; min-height: 100%; display: flex; flex-direction: column; gap: 18px; }
+      .settings-header { align-items: flex-start; }
+      .settings-title-row { align-items: flex-start; flex-wrap: wrap; }
+      .settings-header h1 { font-size: 40px; }
+      .header-start-button { min-height: 38px; padding: 9px 14px; }
+      .settings-top-layout { grid-template-columns: 1fr; overflow: visible; gap: 17px; }
+      .round-settings-card { max-width: none; }
+      .round-settings-card .settings-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+      .settings-side { padding: 16px 0 0; border-left: 0; border-top: 1px solid rgba(255,255,255,.1); overflow: visible; }
+      .subtype-section { height: auto; overflow: visible; }
+      .subtype-grid { grid-template-columns: 1fr; gap: 4px; }
+      .subtype-option { min-height: 30px; }
+      .settings-categories { min-height: 0; }
+      .category-grid { height: auto; grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .category-card { min-height: 185px; }
+      .settings-error { min-height: 16px; }
+    }
+    @media (max-width: 560px) {
+      .settings-header { gap: 8px; }
+      .settings-header h1 { font-size: 36px; }
+      .settings-title-row { gap: 10px; }
+      .header-start-button { padding: 8px 11px; font-size: 11px; }
+      .round-settings-card .settings-grid { grid-template-columns: 1fr; gap: 11px; }
+      .category-grid { grid-template-columns: 1fr; }
+      .category-card { min-height: 0; }
+      .category-art { height: 90px; }
+      .category-copy { padding: 0 12px 7px; }
+      .category-chip-list { padding-bottom: 10px; }
+    }
+    @media (max-height: 780px) and (min-width: 761px) {
+      .settings-page { padding-top: 9px; padding-bottom: 8px; }
+      .settings-content { gap: 7px; }
+      .settings-header h1 { font-size: 42px; }
+      .settings-header p { font-size: 11px; }
+      .round-settings-card { padding: 9px 13px; }
+      .round-settings-card h2 { margin-bottom: 7px; }
+      .round-settings-card .settings-grid { gap: 5px; }
+      .settings-top-layout { gap: 16px; }
+      .subtype-heading-row { margin-bottom: 4px; }
+      .subtype-grid { gap: 2px; }
+      .subtype-option { min-height: 21px; padding: 2px 7px; }
+      .category-art { height: 70px; }
+      .category-chip-list { gap: 3px; padding-bottom: 6px; }
+      .category-chip { min-height: 20px; padding: 3px 6px; }
+    }
+
+
+    /* QuickMath v7.3: category cards and subtype list share a two-column settings layout. */
+    .settings-top-layout { grid-template-columns: minmax(0, 1.16fr) minmax(300px, .84fr); gap: clamp(18px, 2.4vw, 30px); }
+    .settings-left-column { display: grid; grid-template-rows: auto minmax(0,1fr); gap: 15px; min-width: 0; min-height: 0; }
+    .settings-left-column .round-settings-card { max-width: none; }
+    .settings-categories { min-width: 0; min-height: 0; }
+    .settings-categories .settings-card { height: 100%; }
+    .settings-categories .settings-card h2 { margin: 0 0 8px; }
+    .difficulty-setting-heading { margin-bottom: 5px; }
+    .difficulty-choice-group { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+    .difficulty-choice { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 34px; padding: 6px 7px; border: 1px solid rgba(255,255,255,.13); border-radius: 9px; background: rgba(255,255,255,.035); color: #cbd5e1; font-size: 10px; font-weight: 750; cursor: pointer; transition: background .14s ease,border-color .14s ease,color .14s ease; }
+    .difficulty-choice:hover { border-color: rgba(147,197,253,.5); }
+    .difficulty-choice.is-active { border-color: rgba(96,165,250,.8); background: rgba(37,99,235,.16); color: #f8fafc; box-shadow: inset 0 0 0 1px rgba(59,130,246,.12); }
+    .difficulty-choice-icon { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: 0 0 19px; border-radius: 5px; font-size: 9px; line-height: 1; font-weight: 950; }
+    .difficulty-choice-icon.easy { color: #86efac; background: rgba(22,163,74,.18); }
+    .difficulty-choice-icon.medium { color: #fcd34d; background: rgba(217,119,6,.2); }
+    .difficulty-choice-icon.hard { color: #fca5a5; background: rgba(220,38,38,.2); }
+    .difficulty-choice.is-active .difficulty-choice-icon { box-shadow: 0 0 0 1px currentColor; }
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+    .settings-side { padding-left: clamp(14px,1.7vw,22px); }
+    .subtype-heading-row .difficulty-key { display: none !important; }
+    .category-grid { min-height: 0; }
+    @media (max-width: 1000px) and (min-width: 761px) {
+      .settings-top-layout { grid-template-columns: minmax(0,1.05fr) minmax(285px,.95fr); gap: 16px; }
+      .settings-left-column { gap: 12px; }
+      .difficulty-choice { font-size: 9px; gap: 4px; padding-inline: 4px; }
+    }
+    @media (max-width: 760px) {
+      .settings-top-layout { grid-template-columns: 1fr; }
+      .settings-left-column { gap: 18px; }
+      .settings-side { border-top: 1px solid rgba(255,255,255,.1); border-left: 0; padding: 16px 0 0; }
+      .settings-categories .settings-card { height: auto; }
+    }
+
+    /* Final v7.3 layout tuning for the hand-drawn two-column composition. */
+    .settings-content { grid-template-rows: auto minmax(0,1fr) auto; }
+    .settings-top-layout { min-height: 0; height: 100%; }
+    .settings-left-column { grid-template-rows: auto minmax(0,1fr); }
+    .round-settings-card .settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 14px; }
+    .round-settings-card .settings-grid > .setting:nth-child(3) { grid-column: 1 / -1; }
+    .round-settings-card .setting { min-width: 0; }
+    .round-settings-card .difficulty-choice-group { max-width: 360px; }
+    .settings-categories .settings-card { display: flex; flex-direction: column; }
+    .settings-categories .category-grid { flex: 1 1 auto; }
+    @media (max-width: 760px) {
+      .settings-content { grid-template-rows: auto auto auto; }
+      .settings-top-layout { height: auto; }
+      .round-settings-card .settings-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .round-settings-card .settings-grid > .setting:nth-child(3) { grid-column: 1 / -1; }
+    }
+    @media (max-width: 480px) {
+      .round-settings-card .settings-grid { grid-template-columns: 1fr; }
+      .round-settings-card .settings-grid > .setting:nth-child(3) { grid-column: auto; }
+    }
+
+
+    /* QuickMath v8: extend the settings composition vertically and let the subtype list use the full column height. */
+    @media (min-width: 761px) {
+      .settings-page {
+        overflow: hidden;
+        padding: clamp(15px, 2vh, 23px) clamp(22px, 3vw, 48px) clamp(13px, 1.7vh, 19px);
+      }
+      .settings-content {
+        width: min(1440px, 100%);
+        height: 100%;
+        min-height: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        gap: clamp(10px, 1.5vh, 16px);
+      }
+      .settings-header { min-height: clamp(64px, 8vh, 82px); }
+      .settings-top-layout {
+        height: 100%;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1.28fr) minmax(350px, .92fr);
+        gap: clamp(18px, 2.2vw, 31px);
+        align-items: stretch;
+      }
+      .settings-left-column {
+        height: 100%;
+        min-height: 0;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: clamp(14px, 2vh, 22px);
+      }
+      .round-settings-card {
+        max-width: none;
+        padding: clamp(13px, 1.8vh, 19px) clamp(16px, 1.5vw, 22px);
+      }
+      .round-settings-card h2 { margin-bottom: clamp(8px, 1.2vh, 13px); }
+      .round-settings-card .settings-grid { gap: clamp(8px, 1.25vh, 12px) clamp(12px, 1.3vw, 18px); }
+      .round-settings-card .setting { gap: 4px; }
+      .round-settings-card .setting label { font-size: 12px; }
+      .round-settings-card .setting-value-row output { font-size: 15px; }
+      .round-settings-card .range-input { height: 22px; }
+      .round-settings-card .difficulty-choice { min-height: 38px; font-size: 11px; }
+
+      .settings-categories,
+      .settings-categories .settings-card { height: 100%; min-height: 0; }
+      .settings-categories .settings-card h2 { margin: 0 0 11px; font-size: 17px; }
+      .category-grid {
+        height: calc(100% - 29px);
+        min-height: 0;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: clamp(10px, 1.1vw, 15px);
+        align-items: stretch;
+      }
+      .category-card {
+        height: 100%;
+        min-height: 0;
+        justify-content: space-between;
+        border-radius: 15px;
+      }
+      .category-art {
+        height: clamp(145px, 20vh, 195px);
+        flex: 0 0 auto;
+        padding: 15px 13px 9px;
+      }
+      .category-copy { gap: 6px; padding: 4px 14px 12px; }
+      .category-copy strong { font-size: 14px; }
+      .category-copy small { font-size: 10px; line-height: 1.4; }
+      .category-state { font-size: 9px; }
+      .category-chip-list {
+        margin-top: auto;
+        align-content: flex-end;
+        gap: 7px;
+        padding: 8px 13px 18px;
+      }
+      .category-chip { min-height: 29px; padding: 6px 9px; font-size: 10px; }
+
+      .settings-side {
+        height: 100%;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding-left: clamp(16px, 1.8vw, 25px);
+        overflow: hidden;
+      }
+      .settings-side .subtype-section {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      .subtype-heading-row {
+        flex: 0 0 auto;
+        align-items: center;
+        margin: 0 0 clamp(8px, 1.1vh, 12px);
+      }
+      .subtype-heading-row h2 { font-size: 18px; }
+      .subtype-grid {
+        display: grid;
+        flex: 1 1 auto;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: repeat(18, minmax(0, 1fr));
+        align-content: stretch;
+        gap: clamp(4px, .65vh, 7px);
+      }
+      .subtype-option {
+        height: 100%;
+        min-height: 0;
+        padding: clamp(5px, .75vh, 9px) 12px;
+        border-radius: 9px;
+      }
+      .subtype-copy strong { font-size: clamp(11px, .82vw, 13px); line-height: 1.2; }
+      .subtype-badges { gap: 4px; }
+      .subtype-badges .difficulty-badge { min-width: 18px; height: 18px; font-size: 8px; }
+      .settings-error { min-height: 0; margin: 0; }
+      .settings-error:empty { display: none; }
+    }
+
+    @media (min-width: 761px) and (max-height: 780px) {
+      .settings-page { padding-top: 8px; padding-bottom: 8px; }
+      .settings-content { gap: 7px; }
+      .settings-header { min-height: 54px; }
+      .settings-header h1 { font-size: 39px; }
+      .settings-header p { font-size: 10px; }
+      .settings-top-layout { gap: 15px; }
+      .settings-left-column { gap: 10px; }
+      .round-settings-card { padding: 8px 12px; }
+      .round-settings-card h2 { margin-bottom: 5px; }
+      .round-settings-card .settings-grid { gap: 4px 12px; }
+      .round-settings-card .setting label { font-size: 10px; }
+      .round-settings-card .setting-value-row output { font-size: 12px; }
+      .round-settings-card .range-input { height: 15px; }
+      .round-settings-card .difficulty-choice { min-height: 29px; font-size: 9px; }
+      .settings-categories .settings-card h2 { margin-bottom: 7px; }
+      .category-grid { height: calc(100% - 24px); gap: 8px; }
+      .category-art { height: clamp(100px, 16vh, 130px); padding: 8px; }
+      .category-copy { padding: 2px 9px 8px; }
+      .category-copy small { font-size: 9px; }
+      .category-chip-list { gap: 4px; padding: 5px 8px 10px; }
+      .category-chip { min-height: 23px; padding: 4px 6px; font-size: 8px; }
+      .subtype-heading-row { margin-bottom: 5px; }
+      .subtype-heading-row h2 { font-size: 15px; }
+      .subtype-grid { gap: 3px; }
+      .subtype-option { padding: 3px 8px; }
+      .subtype-copy strong { font-size: 10px; }
+      .subtype-badges .difficulty-badge { min-width: 15px; height: 15px; font-size: 7px; }
+    }
+
+
+    /* QuickMath v8: improved readability for the expanded arithmetic subtype set. */
+    @media (min-width: 761px) {
+      .settings-header h1 { font-size: clamp(43px, 3.2vw, 50px); }
+      .settings-header p { font-size: 13px; }
+      .eyebrow { font-size: 12px; }
+      .round-settings-card h2,
+      .settings-categories .settings-card h2 { font-size: 19px; }
+      .round-settings-card .setting label { font-size: 14px; }
+      .round-settings-card .setting-value-row output { font-size: 17px; }
+      .round-settings-card .difficulty-choice { min-height: 42px; font-size: 13px; }
+      .difficulty-choice-icon { width: 21px; height: 21px; flex-basis: 21px; font-size: 10px; }
+      .category-copy strong { font-size: 17px; }
+      .category-copy small { font-size: 12px; line-height: 1.45; }
+      .category-state { font-size: 11px; }
+      .category-chip { min-height: 31px; padding: 6px 10px; font-size: 11px; }
+      .subtype-heading-row h2 { font-size: 21px; }
+      .subtype-grid { grid-template-rows: repeat(18, minmax(0, 1fr)); gap: clamp(3px, .55vh, 6px); }
+      .subtype-option { padding: clamp(2px, .45vh, 5px) 12px; }
+      .subtype-option .subtype-copy strong { font-size: clamp(13px, .98vw, 15px); line-height: 1.2; }
+      .subtype-badges { gap: 5px; }
+      .subtype-badges .difficulty-badge { min-width: 20px; height: 20px; padding: 0 4px; font-size: 10px; }
+      .settings-error { font-size: 12px; }
+    }
+    @media (min-width: 761px) and (max-height: 780px) {
+      .settings-header h1 { font-size: 42px; }
+      .settings-header p { font-size: 12px; }
+      .round-settings-card .setting label { font-size: 12px; }
+      .round-settings-card .setting-value-row output { font-size: 15px; }
+      .round-settings-card .difficulty-choice { min-height: 36px; font-size: 11px; }
+      .category-copy strong { font-size: 15px; }
+      .category-copy small { font-size: 10px; }
+      .category-chip { min-height: 26px; padding: 5px 7px; font-size: 9px; }
+      .subtype-heading-row h2 { font-size: 18px; }
+      .subtype-grid { gap: 2px; }
+      .subtype-option { padding: 1px 9px; }
+      .subtype-option .subtype-copy strong { font-size: 13px; }
+      .subtype-badges .difficulty-badge { min-width: 17px; height: 17px; font-size: 9px; }
+    }
+    @media (max-width: 760px) {
+      .settings-header h1 { font-size: 42px; }
+      .subtype-heading-row h2 { font-size: 21px; }
+      .subtype-option { min-height: 52px; padding: 10px 13px; }
+      .subtype-option .subtype-copy strong { font-size: 15px; }
+      .subtype-badges .difficulty-badge { min-width: 20px; height: 20px; font-size: 10px; }
+      .category-copy strong { font-size: 16px; }
+      .category-copy small { font-size: 12px; }
+      .category-chip { font-size: 11px; min-height: 29px; }
+      .round-settings-card .setting label { font-size: 14px; }
+      .round-settings-card .setting-value-row output { font-size: 17px; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="app" aria-label="QuickMath game">
+    <section class="question-area" aria-live="off">
+      <div class="hud">
+        <div class="hud-left-group">
+          <button class="game-back-button" id="game-back-button" type="button" aria-label="Pause and exit game" title="Pause and exit game">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6M9 12h11"/></svg>
+          </button>
+          <div class="hud-label" id="question-counter">READY</div>
+        </div>
+        <div class="hud-right-group">
+          <button class="sound-toggle" id="game-sound-toggle" type="button" aria-label="Mute sound" aria-pressed="true" title="Sound on"></button>
+          <div class="timer-wrap">
+            <span class="timer-mode" id="timer-mode">ROUND TIME</span>
+            <div class="timer" id="timer">00:30.00</div>
+          </div>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="question" id="question">Ready?</div>
+      <div class="comparison-stimulus" id="comparison-stimulus" aria-label="Values being compared"></div>
+      <div class="question-hint" id="question-hint">Configure your round to begin</div>
+    </section>
+    <section class="options-area" id="options-area" aria-label="Answer options"></section>
+    <div class="answer-vignette" id="answer-vignette" aria-hidden="true"></div>
+
+    <!-- Settings are a full page on load. Supporting information lives in a separate dialog. -->
+    <section class="settings-page" id="settings-screen">
+      <div class="settings-content">
+        <header class="settings-header">
+          <div class="settings-heading-copy">
+            <div class="eyebrow">Mental mathematics arcade</div>
+            <div class="settings-title-row">
+              <h1>QuickMath</h1>
+              <button class="primary-button header-start-button" id="start-button" type="button">Start game →</button>
+            </div>
+            <p>Set up your round.</p>
+          </div>
+          <div class="settings-header-actions">
+            <button class="sound-toggle" id="settings-sound-toggle" type="button" aria-label="Mute sound" aria-pressed="true" title="Sound on"></button>
+            <button class="info-button" id="info-button" type="button" aria-label="Game information" title="Game information">
+              <span aria-hidden="true">i</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="settings-top-layout">
+        <div class="settings-left-column">
+        <section class="settings-card round-settings-card">
+          <h2>Round settings</h2>
+          <div class="settings-grid">
+            <div class="setting">
+              <div class="setting-value-row"><label for="time-limit">Time limit</label><output id="time-limit-value" for="time-limit">30 sec</output></div>
+              <input class="range-input" id="time-limit" type="range" min="10" max="120" step="5" value="30" aria-label="Time limit from 10 seconds to 2 minutes">
+              <div class="range-scale"><span>10 sec</span><span>2 min</span></div>
+              <button class="no-time-toggle" id="no-time-toggle" type="button" aria-pressed="false">No time limit</button>
+            </div>
+            <div class="setting">
+              <div class="setting-value-row"><label for="question-count">Number of questions</label><output id="question-count-value" for="question-count">10</output></div>
+              <input class="range-input" id="question-count" type="range" min="5" max="50" step="1" value="10" aria-label="Number of questions from 5 to 50">
+              <div class="range-scale"><span>5</span><span>50</span></div>
+            </div>
+            <div class="setting">
+              <div class="setting-value-row difficulty-setting-heading"><label>Difficulty</label><output id="difficulty-value" for="difficulty" class="visually-hidden">Easy</output></div>
+              <div class="difficulty-choice-group" role="group" aria-label="Choose difficulty">
+                <button class="difficulty-choice is-active" type="button" data-difficulty="0" aria-pressed="true"><span class="difficulty-choice-icon easy">E</span><span>Easy</span></button>
+                <button class="difficulty-choice" type="button" data-difficulty="1" aria-pressed="false"><span class="difficulty-choice-icon medium">M</span><span>Medium</span></button>
+                <button class="difficulty-choice" type="button" data-difficulty="2" aria-pressed="false"><span class="difficulty-choice-icon hard">H</span><span>Hard</span></button>
+              </div>
+              <input class="visually-hidden" id="difficulty" type="range" min="0" max="2" step="1" value="0" aria-label="Difficulty: Easy, Medium or Hard">
+            </div>
+          </div>
+        </section>
+                <section class="settings-categories">
+          <section class="settings-card">
+              <h2>Question categories</h2>
+              <div class="category-grid" id="category-grid">                <article class="category-card" data-category="arithmetic">
+                  <button class="category-toggle" type="button" aria-pressed="false" aria-label="Select all Basic Arithmetic subtypes">
+                    <span class="category-art" aria-hidden="true">
+                    <svg viewBox="0 0 280 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <defs><linearGradient id="arithA" x1="25" y1="15" x2="250" y2="120" gradientUnits="userSpaceOnUse"><stop stop-color="#60A5FA"/><stop offset="1" stop-color="#2563EB"/></linearGradient></defs>
+                      <g transform="rotate(-9 61 68)"><rect x="20" y="29" width="76" height="76" rx="16" fill="#254D7D" stroke="#72B7FF" stroke-opacity=".55"/><path d="M58 47v40M38 67h40" stroke="#DBEEFF" stroke-width="8" stroke-linecap="round"/></g>
+                      <g transform="rotate(8 139 61)"><rect x="105" y="12" width="70" height="70" rx="15" fill="#24476E" stroke="#72B7FF" stroke-opacity=".5"/><path d="M124 47h32" stroke="#DBEEFF" stroke-width="8" stroke-linecap="round"/></g>
+                      <g transform="rotate(-5 218 79)"><rect x="184" y="43" width="70" height="70" rx="15" fill="#243F67" stroke="#72B7FF" stroke-opacity=".5"/><path d="m202 64 33 28m0-28-33 28" stroke="#DBEEFF" stroke-width="7" stroke-linecap="round"/></g>
+                      <circle cx="102" cy="105" r="6" fill="#93C5FD"/><circle cx="179" cy="17" r="4" fill="#93C5FD" opacity=".7"/>
+                    </svg>
+                  </span>
+                    <span class="category-copy"><strong>Basic Arithmetic</strong><small>Core operations, mixed calculations and missing-value equations.</small><span class="category-state">0 of 6 selected</span></span>
+                  </button>
+                  <div class="category-chip-list" aria-label="Basic Arithmetic subtypes"><button class="category-chip" type="button" data-subtype="addition" aria-pressed="false">Addition</button><button class="category-chip" type="button" data-subtype="subtraction" aria-pressed="false">Subtraction</button><button class="category-chip" type="button" data-subtype="multiplication" aria-pressed="false">Multiplication</button><button class="category-chip" type="button" data-subtype="division" aria-pressed="false">Division</button><button class="category-chip" type="button" data-subtype="mixedArithmetic" aria-pressed="false">Mixed Arithmetic</button><button class="category-chip" type="button" data-subtype="findX" aria-pressed="false">Find X</button></div>
+                </article>                <article class="category-card" data-category="comparison">
+                  <button class="category-toggle" type="button" aria-pressed="false" aria-label="Select all Comparisons subtypes">
+                    <span class="category-art" aria-hidden="true">
+                    <svg viewBox="0 0 280 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect x="18" y="24" width="82" height="82" rx="17" fill="#1E4568" stroke="#67C8E8" stroke-opacity=".65"/><rect x="180" y="24" width="82" height="82" rx="17" fill="#273F70" stroke="#8AA8FF" stroke-opacity=".65"/>
+                      <path d="m119 43 31 22-31 22" stroke="#BFDBFE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="M43 65h32M59 49v32" stroke="#D7F3FF" stroke-width="6" stroke-linecap="round"/><path d="M204 55h34M204 75h34" stroke="#DCE7FF" stroke-width="6" stroke-linecap="round"/>
+                      <circle cx="140" cy="15" r="5" fill="#7DD3FC"/><circle cx="141" cy="115" r="4" fill="#A5B4FC"/>
+                    </svg>
+                  </span>
+                    <span class="category-copy"><strong>Comparisons</strong><small>Compare values and identify equality.</small><span class="category-state">0 of 3 selected</span></span>
+                  </button>
+                  <div class="category-chip-list" aria-label="Comparisons subtypes"><button class="category-chip" type="button" data-subtype="larger" aria-pressed="false">Larger</button><button class="category-chip" type="button" data-subtype="smaller" aria-pressed="false">Smaller</button><button class="category-chip" type="button" data-subtype="equal" aria-pressed="false">Equal?</button></div>
+                </article>                <article class="category-card" data-category="numberTheory">
+                  <button class="category-toggle" type="button" aria-pressed="false" aria-label="Select all Number Theory subtypes">
+                    <span class="category-art" aria-hidden="true">
+                    <svg viewBox="0 0 280 130" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M140 23v28M140 51 78 91M140 51l62 40M78 91l-25 22M78 91l28 22M202 91l-26 22M202 91l25 22" stroke="#7DB7FF" stroke-width="3" stroke-linecap="round"/>
+                      <rect x="111" y="5" width="58" height="36" rx="11" fill="#294F7D" stroke="#93C5FD"/><text x="140" y="29" fill="#EAF4FF" text-anchor="middle" font-size="17" font-weight="800">84</text>
+                      <rect x="48" y="81" width="60" height="34" rx="10" fill="#23476B" stroke="#7DD3FC"/><text x="78" y="103" fill="#E0F2FE" text-anchor="middle" font-size="15" font-weight="800">2 × 2</text>
+                      <rect x="172" y="81" width="60" height="34" rx="10" fill="#273F70" stroke="#A5B4FC"/><text x="202" y="103" fill="#E0E7FF" text-anchor="middle" font-size="15" font-weight="800">3 × 7</text>
+                      <circle cx="28" cy="27" r="6" fill="#67E8F9" opacity=".8"/><circle cx="250" cy="39" r="5" fill="#A5B4FC" opacity=".8"/>
+                    </svg>
+                  </span>
+                    <span class="category-copy"><strong>Number Theory</strong><small>Explore parity, primes, powers, factors and factorization.</small><span class="category-state">0 of 9 selected</span></span>
+                  </button>
+                  <div class="category-chip-list" aria-label="Number Theory subtypes"><button class="category-chip" type="button" data-subtype="even" aria-pressed="false">Even</button><button class="category-chip" type="button" data-subtype="odd" aria-pressed="false">Odd</button><button class="category-chip" type="button" data-subtype="prime" aria-pressed="false">Prime</button><button class="category-chip" type="button" data-subtype="composite" aria-pressed="false">Composite</button><button class="category-chip" type="button" data-subtype="square" aria-pressed="false">Square</button><button class="category-chip" type="button" data-subtype="cube" aria-pressed="false">Cube</button><button class="category-chip" type="button" data-subtype="factor" aria-pressed="false">Factor</button><button class="category-chip" type="button" data-subtype="divisible" aria-pressed="false">Divisibility</button><button class="category-chip" type="button" data-subtype="primeFactorization" aria-pressed="false">Prime factorization</button></div>
+                </article>              </div>
+            </section>
+        </section>
+        </div>
+          <aside class="settings-side">
+            <section class="settings-card subtype-section">
+              <div class="subtype-heading-row"><h2>Choose question subtypes</h2></div>
+              <div class="subtype-grid" id="subtype-grid">                <button class="subtype-option" type="button" data-subtype="addition" aria-pressed="false"><span class="subtype-copy"><strong>Addition</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="subtraction" aria-pressed="false"><span class="subtype-copy"><strong>Subtraction</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="multiplication" aria-pressed="false"><span class="subtype-copy"><strong>Multiplication</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="division" aria-pressed="false"><span class="subtype-copy"><strong>Division</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="mixedArithmetic" aria-pressed="false"><span class="subtype-copy"><strong>Mixed Arithmetic</strong></span><span class="subtype-badges"><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="findX" aria-pressed="false"><span class="subtype-copy"><strong>Find X</strong></span><span class="subtype-badges"><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="larger" aria-pressed="false"><span class="subtype-copy"><strong>Which is larger?</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="smaller" aria-pressed="false"><span class="subtype-copy"><strong>Which is smaller?</strong></span><span class="subtype-badges"><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="equal" aria-pressed="false"><span class="subtype-copy"><strong>Are they equal?</strong></span><span class="subtype-badges"><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="even" aria-pressed="false"><span class="subtype-copy"><strong>Even</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span></span></button>                <button class="subtype-option" type="button" data-subtype="odd" aria-pressed="false"><span class="subtype-copy"><strong>Odd</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span></span></button>                <button class="subtype-option" type="button" data-subtype="prime" aria-pressed="false"><span class="subtype-copy"><strong>Prime</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span></span></button>                <button class="subtype-option" type="button" data-subtype="composite" aria-pressed="false"><span class="subtype-copy"><strong>Composite</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span></span></button>                <button class="subtype-option" type="button" data-subtype="square" aria-pressed="false"><span class="subtype-copy"><strong>Perfect square</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="cube" aria-pressed="false"><span class="subtype-copy"><strong>Perfect cube</strong></span><span class="subtype-badges"><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>                <button class="subtype-option" type="button" data-subtype="factor" aria-pressed="false"><span class="subtype-copy"><strong>X is a factor of which number?</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span></span></button>                <button class="subtype-option" type="button" data-subtype="divisible" aria-pressed="false"><span class="subtype-copy"><strong>X is divisible by which number?</strong></span><span class="subtype-badges"><span class="difficulty-badge easy">E</span><span class="difficulty-badge medium">M</span></span></button>                <button class="subtype-option" type="button" data-subtype="primeFactorization" aria-pressed="false"><span class="subtype-copy"><strong>Prime factorization</strong></span><span class="subtype-badges"><span class="difficulty-badge medium">M</span><span class="difficulty-badge hard">H</span></span></button>              </div>
+            </section>
+          </aside>
+        </div>
+
+        <div class="settings-error" id="settings-error" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="screen info-modal-overlay" id="info-modal" hidden role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="dialog info-dialog">
+        <header class="info-dialog-header">
+          <div>
+            <div class="eyebrow">Quick reference</div>
+            <h2 id="info-modal-title">How QuickMath works</h2>
+          </div>
+          <button class="info-close-button" id="info-close-button" type="button" aria-label="Close information">×</button>
+        </header>
+        <div class="info-content">
+          <section class="info-section">
+            <h3>Difficulty profiles</h3>
+            <div class="difficulty-rules">
+              <div class="difficulty-rule"><strong style="color:#86efac">Easy</strong><span>100% Easy questions.</span></div>
+              <div class="difficulty-rule"><strong style="color:#fbbf24">Medium</strong><span>30% Easy · 70% Medium.</span></div>
+              <div class="difficulty-rule"><strong style="color:#fca5a5">Hard</strong><span>10% Easy · 30% Medium · 60% Hard.</span></div>
+            </div>
+            <p class="info-note">Question counts are rounded proportionally to whole questions, then shuffled.</p>
+            <div class="mix-preview" aria-live="polite">
+              <div class="mix-title">Current round's difficulty mix</div>
+              <div class="mix-bar" id="mix-bar" aria-label="Question difficulty distribution">
+                <div class="mix-easy" id="mix-easy-bar"></div><div class="mix-medium" id="mix-medium-bar"></div><div class="mix-hard" id="mix-hard-bar"></div>
+              </div>
+              <div class="mix-legend" id="mix-legend"></div>
+            </div>
+          </section>
+
+          <section class="info-section">
+            <h3>How difficulty scales</h3>
+            <div class="difficulty-rules">
+              <div class="difficulty-rule"><strong style="color:#86efac">Easy</strong><span>Basic addition, subtraction, multiplication and exact division; larger-value comparisons; even, odd, prime, composite, square, factor and divisibility questions.</span></div>
+              <div class="difficulty-rule"><strong style="color:#fbbf24">Medium</strong><span>All four basic operations, Mixed Arithmetic and Find X; all comparison subtypes; prime, composite, square, cube, factor, divisibility and prime factorization questions.</span></div>
+              <div class="difficulty-rule"><strong style="color:#fca5a5">Hard</strong><span>All six arithmetic subtypes with negative answers possible; all comparison subtypes; square, cube and prime factorization questions.</span></div>
+            </div>
+          </section>
+
+          <section class="info-section">
+            <h3>Question categories</h3>
+            <div class="info-type-list">
+              <div><strong>Basic Arithmetic</strong><span>Solve addition, subtraction, multiplication, exact division, mixed-operation expressions and Find X equations.</span></div>
+              <div><strong>Comparisons</strong><span>Choose the largest or smallest from the available options, or decide whether two displayed values or expressions are equal.</span></div>
+              <div><strong>Number Theory</strong><span>Identify even and odd numbers, primes, composites, perfect squares and cubes, factors, divisibility and prime factorizations.</span></div>
+            </div>
+          </section>
+
+          <section class="info-section">
+            <h3>Controls</h3>
+            <div class="keyboard-guide" aria-label="Keyboard controls">
+              <span><kbd class="keycap">A</kbd> / <kbd class="keycap">←</kbd> Left</span>
+              <span><kbd class="keycap">W</kbd> / <kbd class="keycap">↑</kbd> Middle top</span>
+              <span><kbd class="keycap">S</kbd> / <kbd class="keycap">↓</kbd> Middle</span>
+              <span><kbd class="keycap">D</kbd> / <kbd class="keycap">→</kbd> Right</span>
+            </div>
+            <p class="info-note">You can also select an answer by clicking or tapping its tile. No time limit uses a stopwatch that counts up.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="countdown-screen" hidden>
+      <div class="dialog">
+        <div class="eyebrow">Get ready</div>
+        <div class="countdown-number" id="countdown-number">3</div>
+        <button class="secondary-button" id="cancel-countdown-button" type="button">Back to settings</button>
+      </div>
+    </section>
+
+    <section class="screen" id="exit-confirm-screen" hidden role="dialog" aria-modal="true" aria-labelledby="exit-confirm-title">
+      <div class="dialog exit-dialog">
+        <div class="eyebrow">Round paused</div>
+        <h1 id="exit-confirm-title">Exit current game?</h1>
+        <p class="dialog-intro">Your current round progress will be lost if you exit. Your timer is paused while this message is open.</p>
+        <div class="button-row">
+          <button class="secondary-button" id="continue-game-button" type="button">Continue game</button>
+          <button class="primary-button" id="confirm-exit-button" type="button">Exit game</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="result-screen" hidden>
+      <div class="dialog result-dialog">
+        <div class="eyebrow" id="result-eyebrow">Round complete</div>
+        <h1 id="result-title">Nice work!</h1>
+        <div class="result-score" id="final-score">0/10</div>
+        <div class="result-caption">CORRECT ANSWERS</div>
+
+        <div class="stats-grid">
+          <div class="stat"><strong id="accuracy">0%</strong><span>Accuracy of answered questions</span></div>
+          <div class="stat"><strong id="total-time">00:00.00</strong><span>Total time</span></div>
+          <div class="stat"><strong id="average-time">—</strong><span>Average response time</span></div>
+          <div class="stat"><strong id="correct-count">0</strong><span>Correct</span></div>
+          <div class="stat"><strong id="incorrect-count">0</strong><span>Incorrect</span></div>
+          <div class="stat"><strong id="unanswered-count">0</strong><span>Unanswered</span></div>
+        </div>
+
+        <div class="section-heading">Performance by difficulty</div>
+        <div class="difficulty-breakdown" id="difficulty-breakdown"></div>
+
+        <div class="button-row">
+          <button class="primary-button" id="review-button" type="button">Review all questions</button>
+          <button class="secondary-button" id="play-again-button" type="button">Play again</button>
+          <button class="secondary-button" id="back-to-settings-button" type="button">Back to settings</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="review-screen" hidden>
+      <div class="review-dialog">
+        <div class="review-header">
+          <div>
+            <div class="eyebrow">Round review</div>
+            <h2>Question review</h2>
+            <div class="review-subtitle" id="review-subtitle">Review your answers in the order they appeared.</div>
+          </div>
+          <button class="secondary-button" id="review-back-button" type="button">Back to results</button>
+        </div>
+        <div class="review-filter-panel" aria-label="Review filters">
+          <div class="review-filter-row" role="group" aria-label="Filter by result">
+            <span class="review-filter-label">Result</span>
+            <div class="review-filter-controls">
+              <button class="filter-button" type="button" data-review-status="all" aria-pressed="true">All</button>
+              <button class="filter-button" type="button" data-review-status="correct" aria-pressed="false">Correct</button>
+              <button class="filter-button" type="button" data-review-status="incorrect" aria-pressed="false">Incorrect</button>
+              <button class="filter-button" type="button" data-review-status="unanswered" aria-pressed="false">Unanswered</button>
+            </div>
+          </div>
+          <div class="review-filter-row" role="group" aria-label="Filter by difficulty">
+            <span class="review-filter-label">Difficulty</span>
+            <div class="review-filter-controls">
+              <button class="filter-button filter-clear-button" type="button" data-review-clear="difficulty" aria-pressed="true">All</button>
+              <button class="filter-button" type="button" data-review-difficulty="easy" aria-pressed="false">E · Easy</button>
+              <button class="filter-button" type="button" data-review-difficulty="medium" aria-pressed="false">M · Medium</button>
+              <button class="filter-button" type="button" data-review-difficulty="hard" aria-pressed="false">H · Hard</button>
+            </div>
+          </div>
+          <div class="review-filter-row" role="group" aria-label="Filter by category">
+            <span class="review-filter-label">Category</span>
+            <div class="review-filter-controls">
+              <button class="filter-button filter-clear-button" type="button" data-review-clear="category" aria-pressed="true">All</button>
+              <button class="filter-button" type="button" data-review-category="arithmetic" aria-pressed="false">Basic Arithmetic</button>
+              <button class="filter-button" type="button" data-review-category="comparison" aria-pressed="false">Comparisons</button>
+              <button class="filter-button" type="button" data-review-category="numberTheory" aria-pressed="false">Number Theory</button>
+            </div>
+          </div>
+          <details class="review-subtype-filter" id="review-subtype-details">
+            <summary>Filter by subtype <span id="review-subtype-summary">All subtypes</span></summary>
+            <div class="review-subtype-controls" id="review-subtype-controls"></div>
+          </details>
+          <div class="review-filter-footer">
+            <span id="review-filter-count" aria-live="polite">Showing 0 of 0 questions</span>
+            <button class="clear-review-filters" id="clear-review-filters" type="button">Clear filters</button>
+          </div>
+        </div>
+        <div class="review-list" id="review-list" aria-live="polite"></div>
+        <div class="review-footer">
+          <button class="secondary-button" id="review-back-bottom-button" type="button">Back to results</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const COUNTDOWN_SECONDS = 3;
+      const DIFFICULTY_ORDER = ["easy", "medium", "hard"];
+      const DIFFICULTY_LABELS = { easy: "Easy", medium: "Medium", hard: "Hard" };
+      const DIFFICULTY_COLORS = { easy: "#16a34a", medium: "#d97706", hard: "#dc2626" };
+      const QUESTION_TYPE_LABELS = {
+        arithmetic: "Basic arithmetic",
+        comparison: "Comparisons",
+        numberTheory: "Number Theory"
+      };
+      const CATEGORY_SUBTYPES = {
+        arithmetic: ["addition", "subtraction", "multiplication", "division", "mixedArithmetic", "findX"],
+        comparison: ["larger", "smaller", "equal"],
+        numberTheory: ["even", "odd", "prime", "composite", "square", "cube", "factor", "divisible", "primeFactorization"]
+      };
+      const SUBTYPE_META = {
+        addition: { label: "Addition", category: "arithmetic", type: "arithmetic", difficulties: ["easy", "medium", "hard"] },
+        subtraction: { label: "Subtraction", category: "arithmetic", type: "arithmetic", difficulties: ["easy", "medium", "hard"] },
+        multiplication: { label: "Multiplication", category: "arithmetic", type: "arithmetic", difficulties: ["easy", "medium", "hard"] },
+        division: { label: "Division", category: "arithmetic", type: "arithmetic", difficulties: ["easy", "medium", "hard"] },
+        mixedArithmetic: { label: "Mixed Arithmetic", category: "arithmetic", type: "arithmetic", difficulties: ["medium", "hard"] },
+        findX: { label: "Find X", category: "arithmetic", type: "arithmetic", difficulties: ["medium", "hard"] },
+        larger: { label: "Which is larger?", category: "comparison", type: "comparison", difficulties: ["easy", "medium", "hard"] },
+        smaller: { label: "Which is smaller?", category: "comparison", type: "comparison", difficulties: ["medium", "hard"] },
+        equal: { label: "Are they equal?", category: "comparison", type: "comparison", difficulties: ["medium", "hard"] },
+        even: { label: "Even", category: "numberTheory", type: "numberTheory", difficulties: ["easy"] },
+        odd: { label: "Odd", category: "numberTheory", type: "numberTheory", difficulties: ["easy"] },
+        prime: { label: "Prime", category: "numberTheory", type: "numberTheory", difficulties: ["easy", "medium"] },
+        composite: { label: "Composite", category: "numberTheory", type: "numberTheory", difficulties: ["easy", "medium"] },
+        square: { label: "Perfect square", category: "numberTheory", type: "numberTheory", difficulties: ["easy", "medium", "hard"] },
+        cube: { label: "Perfect cube", category: "numberTheory", type: "numberTheory", difficulties: ["medium", "hard"] },
+        factor: { label: "X is a factor of which number?", category: "numberTheory", type: "numberTheory", difficulties: ["easy", "medium"] },
+        divisible: { label: "X is divisible by which number?", category: "numberTheory", type: "numberTheory", difficulties: ["easy", "medium"] },
+        primeFactorization: { label: "Prime factorization", category: "numberTheory", type: "numberTheory", difficulties: ["medium", "hard"] }
+      };
+      const SUBTYPE_ORDER = Object.keys(SUBTYPE_META);
+      const OPTION_KEYS = {
+        left: ["a", "arrowleft"],
+        middleTop: ["w", "arrowup"],
+        middleBottom: ["s", "arrowdown"],
+        middle: ["s", "arrowdown"],
+        right: ["d", "arrowright"]
+      };
+
+      const el = {
+        question: document.getElementById("question"),
+        hint: document.getElementById("question-hint"),
+        comparisonStimulus: document.getElementById("comparison-stimulus"),
+        counter: document.getElementById("question-counter"),
+        timer: document.getElementById("timer"),
+        timerMode: document.getElementById("timer-mode"),
+        progress: document.getElementById("progress-fill"),
+        options: document.getElementById("options-area"),
+        answerVignette: document.getElementById("answer-vignette"),
+        settingsScreen: document.getElementById("settings-screen"),
+        countdownScreen: document.getElementById("countdown-screen"),
+        countdownNumber: document.getElementById("countdown-number"),
+        exitConfirmScreen: document.getElementById("exit-confirm-screen"),
+        continueGameButton: document.getElementById("continue-game-button"),
+        confirmExitButton: document.getElementById("confirm-exit-button"),
+        gameBackButton: document.getElementById("game-back-button"),
+        settingsSoundToggle: document.getElementById("settings-sound-toggle"),
+        gameSoundToggle: document.getElementById("game-sound-toggle"),
+        reviewFilterCount: document.getElementById("review-filter-count"),
+        reviewSubtypeSummary: document.getElementById("review-subtype-summary"),
+        reviewSubtypeControls: document.getElementById("review-subtype-controls"),
+        reviewSubtypeDetails: document.getElementById("review-subtype-details"),
+        clearReviewFilters: document.getElementById("clear-review-filters"),
+        resultScreen: document.getElementById("result-screen"),
+        reviewScreen: document.getElementById("review-screen"),
+        timeLimit: document.getElementById("time-limit"),
+        timeLimitValue: document.getElementById("time-limit-value"),
+        noTimeToggle: document.getElementById("no-time-toggle"),
+        questionCount: document.getElementById("question-count"),
+        questionCountValue: document.getElementById("question-count-value"),
+        difficulty: document.getElementById("difficulty"),
+        difficultyValue: document.getElementById("difficulty-value"),
+        settingsError: document.getElementById("settings-error"),
+        mixEasyBar: document.getElementById("mix-easy-bar"),
+        mixMediumBar: document.getElementById("mix-medium-bar"),
+        mixHardBar: document.getElementById("mix-hard-bar"),
+        mixLegend: document.getElementById("mix-legend"),
+        resultEyebrow: document.getElementById("result-eyebrow"),
+        resultTitle: document.getElementById("result-title"),
+        finalScore: document.getElementById("final-score"),
+        accuracy: document.getElementById("accuracy"),
+        totalTime: document.getElementById("total-time"),
+        averageTime: document.getElementById("average-time"),
+        correctCount: document.getElementById("correct-count"),
+        incorrectCount: document.getElementById("incorrect-count"),
+        unansweredCount: document.getElementById("unanswered-count"),
+        difficultyBreakdown: document.getElementById("difficulty-breakdown"),
+        reviewSubtitle: document.getElementById("review-subtitle"),
+        reviewList: document.getElementById("review-list")
+      };
+
+      let questions = [];
+      let currentIndex = 0;
+      let selectedTimeSeconds = 30;
+      let noTimeLimit = false;
+      let selectedQuestionCount = 10;
+      let selectedDifficulty = "easy";
+      let lastDifficultyIndex = 0;
+      let selectedSubtypes = new Set([
+        "addition", "subtraction", "multiplication", "division",
+        "larger", "even", "odd"
+      ]);
+      let roundDurationMs = 30000;
+      let score = 0;
+      let incorrect = 0;
+      let phase = "ready";
+      let roundStart = 0;
+      let animationFrame = null;
+      let questionStart = 0;
+      let answered = false;
+      let countdownInterval = null;
+      let countdownGoTimeout = null;
+      let roundElapsedMs = 0;
+      let activeReviewStatus = "all";
+      let activeReviewDifficulties = new Set();
+      let activeReviewCategories = new Set();
+      let activeReviewSubtypes = new Set();
+      let isPaused = false;
+      let pauseStartedAt = 0;
+      let soundEnabled = true;
+      let audioContext = null;
+
+      function ensureAudioContext() {
+        if (!soundEnabled) return null;
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        if (!audioContext) audioContext = new AudioContextClass();
+        if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+        return audioContext;
+      }
+
+      function playTone(frequency, duration = 0.11, options = {}) {
+        if (!soundEnabled) return;
+        const context = ensureAudioContext();
+        if (!context) return;
+        const startAt = context.currentTime + (options.delay || 0);
+        const oscillator = context.createOscillator();
+        const gain = context.createGain();
+        oscillator.type = options.wave || "sine";
+        oscillator.frequency.setValueAtTime(Math.max(40, frequency), startAt);
+        if (options.endFrequency) {
+          oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, options.endFrequency), startAt + duration);
+        }
+        const volume = Math.min(0.12, Math.max(0.001, options.volume || 0.045));
+        gain.gain.setValueAtTime(0.0001, startAt);
+        gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+        oscillator.connect(gain);
+        gain.connect(context.destination);
+        oscillator.start(startAt);
+        oscillator.stop(startAt + duration + 0.025);
+      }
+
+      function playSound(name) {
+        if (!soundEnabled) return;
+        const patterns = {
+          countdown: () => playTone(620, 0.075, { wave: "square", volume: 0.028 }),
+          go: () => [523, 659, 784].forEach((frequency, index) => playTone(frequency, 0.16, { delay: index * 0.085, wave: "triangle", volume: 0.055 })),
+          correct: () => {
+            playTone(740, 0.105, { wave: "triangle", volume: 0.04 });
+            playTone(988, 0.13, { delay: 0.075, wave: "sine", volume: 0.045 });
+          },
+          incorrect: () => {
+            playTone(280, 0.16, { endFrequency: 205, wave: "triangle", volume: 0.035 });
+          },
+          complete: () => [523, 659, 784, 1047].forEach((frequency, index) => playTone(frequency, 0.2, { delay: index * 0.105, wave: "triangle", volume: 0.05 })),
+          timeout: () => {
+            playTone(370, 0.2, { endFrequency: 260, wave: "sawtooth", volume: 0.032 });
+            playTone(246, 0.26, { delay: 0.19, wave: "triangle", volume: 0.04 });
+          }
+        };
+        if (patterns[name]) patterns[name]();
+      }
+
+      function updateSoundButtons() {
+        const iconOn = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6M18.5 6.5a8.5 8.5 0 0 1 0 11"/></svg>';
+        const iconOff = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="m17 9 5 6m0-6-5 6"/></svg>';
+        [el.settingsSoundToggle, el.gameSoundToggle].forEach(button => {
+          if (!button) return;
+          button.innerHTML = soundEnabled ? iconOn : iconOff;
+          button.setAttribute("aria-label", soundEnabled ? "Mute sound" : "Enable sound");
+          button.setAttribute("aria-pressed", String(soundEnabled));
+          button.title = soundEnabled ? "Sound on" : "Sound off";
+        });
+      }
+
+      function toggleSound() {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) ensureAudioContext();
+        updateSoundButtons();
+      }
+
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function shuffle(items) {
+        const result = [...items];
+        for (let i = result.length - 1; i > 0; i -= 1) {
+          const j = randomInt(0, i);
+          [result[i], result[j]] = [result[j], result[i]];
+        }
+        return result;
+      }
+
+      // Largest-remainder allocation keeps the requested percentages as close as possible
+      // to the selected question count. Ties follow Easy, then Medium, then Hard.
+      function calculateDifficultyCounts(mode, total) {
+        const weights = {
+          easy: [1, 0, 0],
+          medium: [0.3, 0.7, 0],
+          hard: [0.1, 0.3, 0.6]
+        }[mode];
+        const raw = weights.map(weight => weight * total);
+        const counts = raw.map(Math.floor);
+        let remaining = total - counts.reduce((sum, value) => sum + value, 0);
+        const order = raw.map((value, index) => ({ index, remainder: value - counts[index] }))
+          .sort((a, b) => b.remainder - a.remainder || a.index - b.index);
+        for (let i = 0; i < remaining; i += 1) counts[order[i].index] += 1;
+        return { easy: counts[0], medium: counts[1], hard: counts[2] };
+      }
+
+      function getSelectedSubtypes() {
+        return SUBTYPE_ORDER.filter(subtype => selectedSubtypes.has(subtype));
+      }
+
+      function getSelectedDifficultyMode() {
+        return DIFFICULTY_ORDER[Number(el.difficulty.value)] || "easy";
+      }
+
+      function getActiveDifficultyCounts() {
+        return calculateDifficultyCounts(getSelectedDifficultyMode(), Number(el.questionCount.value));
+      }
+
+      function updateRangeFill(input) {
+        const min = Number(input.min || 0);
+        const max = Number(input.max || 100);
+        const value = Number(input.value);
+        const progress = max === min ? 0 : ((value - min) / (max - min)) * 100;
+        input.style.setProperty("--range-progress", `${progress}%`);
+      }
+
+      function formatTimeLimitLabel(seconds) {
+        if (seconds < 60) return `${seconds} sec`;
+        const minutes = Math.floor(seconds / 60);
+        const remainder = seconds % 60;
+        return remainder ? `${minutes} min ${remainder} sec` : `${minutes} min`;
+      }
+
+      function updateSliderOutputs() {
+        const timeValue = Number(el.timeLimit.value);
+        el.timeLimitValue.textContent = noTimeLimit ? "No limit" : formatTimeLimitLabel(timeValue);
+        el.timeLimit.disabled = noTimeLimit;
+        el.noTimeToggle.classList.toggle("is-active", noTimeLimit);
+        el.noTimeToggle.setAttribute("aria-pressed", String(noTimeLimit));
+        el.questionCountValue.textContent = String(el.questionCount.value);
+        const difficultyIndex = Number(el.difficulty.value);
+        el.difficultyValue.textContent = DIFFICULTY_LABELS[getSelectedDifficultyMode()];
+        document.querySelectorAll(".difficulty-choice").forEach(button => {
+          const active = Number(button.dataset.difficulty) === difficultyIndex;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+        [el.timeLimit, el.questionCount, el.difficulty].forEach(updateRangeFill);
+      }
+
+      function minimumProfileIndexForSubtype(subtype) {
+        const firstAvailableDifficulty = SUBTYPE_META[subtype].difficulties[0];
+        return DIFFICULTY_ORDER.indexOf(firstAvailableDifficulty);
+      }
+
+      function availableInSelectedProfile(subtype) {
+        return Number(el.difficulty.value) >= minimumProfileIndexForSubtype(subtype);
+      }
+
+      function raiseDifficultyToCover(subtypes) {
+        const requiredIndex = subtypes.reduce((highest, subtype) =>
+          Math.max(highest, minimumProfileIndexForSubtype(subtype)), 0);
+        const currentIndex = Number(el.difficulty.value);
+        if (requiredIndex > currentIndex) {
+          el.difficulty.value = String(requiredIndex);
+          lastDifficultyIndex = requiredIndex;
+          updateSliderOutputs();
+          updateMixPreview();
+        }
+      }
+
+      function removeSubtypesUnavailableAtCurrentDifficulty() {
+        const currentIndex = Number(el.difficulty.value);
+        SUBTYPE_ORDER.forEach(subtype => {
+          if (selectedSubtypes.has(subtype) && minimumProfileIndexForSubtype(subtype) > currentIndex) {
+            selectedSubtypes.delete(subtype);
+          }
+        });
+      }
+
+      function updateCategoryCards() {
+        document.querySelectorAll(".category-card").forEach(card => {
+          const category = card.dataset.category;
+          const subtypeIds = CATEGORY_SUBTYPES[category];
+          const selectedCount = subtypeIds.filter(id => selectedSubtypes.has(id)).length;
+          const allSelected = selectedCount === subtypeIds.length;
+          const partial = selectedCount > 0 && !allSelected;
+          card.classList.toggle("is-selected", allSelected);
+          card.classList.toggle("is-partial", partial);
+          const state = card.querySelector(".category-state");
+          state.textContent = `${selectedCount} of ${subtypeIds.length} selected`;
+          const toggle = card.querySelector(".category-toggle");
+          toggle.setAttribute("aria-pressed", String(allSelected));
+          toggle.setAttribute("aria-label", `${category.replace(/([A-Z])/g, " $1")}: ${selectedCount} of ${subtypeIds.length} subtypes selected. Activate to ${allSelected ? "deselect" : "select"} all.`);
+        });
+      }
+
+      function updateSubtypeControls() {
+        document.querySelectorAll("[data-subtype]").forEach(control => {
+          const subtype = control.dataset.subtype;
+          const selected = selectedSubtypes.has(subtype);
+          control.disabled = false;
+          control.classList.remove("is-disabled");
+          control.classList.toggle("is-selected", selected);
+          control.setAttribute("aria-pressed", String(selected));
+          control.setAttribute("aria-label", `${SUBTYPE_META[subtype].label}. ${selected ? "Selected" : "Not selected"}. Available in ${SUBTYPE_META[subtype].difficulties.map(d => DIFFICULTY_LABELS[d]).join(", ")}.`);
+        });
+        updateCategoryCards();
+        updateSettingsValidation();
+      }
+
+      function updateSettingsValidation() {
+        const selected = getSelectedSubtypes();
+        const counts = getActiveDifficultyCounts();
+        const missing = DIFFICULTY_ORDER.filter(difficulty => counts[difficulty] > 0 &&
+          !selected.some(subtype => SUBTYPE_META[subtype].difficulties.includes(difficulty)));
+        const valid = selected.length > 0 && missing.length === 0;
+        const startButton = document.getElementById("start-button");
+        startButton.disabled = !valid;
+        startButton.style.opacity = valid ? "1" : ".5";
+        if (selected.length === 0) {
+          el.settingsError.textContent = "Select at least one question subtype.";
+        } else if (missing.length) {
+          const missingLabels = missing.map(key => DIFFICULTY_LABELS[key]).join(" and ");
+          el.settingsError.textContent = `Select at least one subtype available at ${missingLabels} difficulty to cover this round.`;
+        } else {
+          el.settingsError.textContent = "";
+        }
+      }
+
+      function handleCategoryChange(card) {
+        const category = card.dataset.category;
+        const subtypeIds = CATEGORY_SUBTYPES[category];
+        const selectedCount = subtypeIds.filter(id => selectedSubtypes.has(id)).length;
+        const shouldSelectAll = selectedCount !== subtypeIds.length;
+        subtypeIds.forEach(id => {
+          if (shouldSelectAll) selectedSubtypes.add(id);
+          else selectedSubtypes.delete(id);
+        });
+        if (shouldSelectAll) raiseDifficultyToCover(getSelectedSubtypes());
+        updateSubtypeControls();
+      }
+
+      function updateMixPreview() {
+        const total = Number(el.questionCount.value);
+        const mode = getSelectedDifficultyMode();
+        const counts = calculateDifficultyCounts(mode, total);
+        const percent = key => total ? (counts[key] / total) * 100 : 0;
+        el.mixEasyBar.style.width = `${percent("easy")}%`;
+        el.mixMediumBar.style.width = `${percent("medium")}%`;
+        el.mixHardBar.style.width = `${percent("hard")}%`;
+        el.mixEasyBar.hidden = counts.easy === 0;
+        el.mixMediumBar.hidden = counts.medium === 0;
+        el.mixHardBar.hidden = counts.hard === 0;
+        el.mixLegend.innerHTML = DIFFICULTY_ORDER.map(key => {
+          return `<span><i class="dot" style="background:${DIFFICULTY_COLORS[key]}"></i>${DIFFICULTY_LABELS[key]}: ${counts[key]} (${Math.round(percent(key))}%)</span>`;
+        }).join("");
+      }
+
+      function makeNumericOptions(answer, difficulty, optionCount, allowNegative = difficulty === "hard") {
+        const offsets = {
+          easy: [-3, -2, -1, 1, 2, 3],
+          medium: [-11, -10, -9, -2, -1, 1, 2, 9, 10, 11],
+          hard: [-101, -100, -99, -11, -10, -9, 9, 10, 11, 99, 100, 101]
+        }[difficulty];
+        const correct = Number(answer);
+        const distractors = [];
+        for (const offset of shuffle(offsets)) {
+          const candidate = correct + offset;
+          if ((allowNegative || candidate >= 0) && candidate !== correct && !distractors.includes(candidate)) {
+            distractors.push(candidate);
+          }
+          if (distractors.length === optionCount - 1) break;
+        }
+        let delta = 1;
+        while (distractors.length < optionCount - 1 && delta < 10000) {
+          for (const candidate of (allowNegative ? [correct - delta, correct + delta] : [correct + delta])) {
+            if ((allowNegative || candidate >= 0) && candidate !== correct && !distractors.includes(candidate)) {
+              distractors.push(candidate);
+              if (distractors.length === optionCount - 1) break;
+            }
+          }
+          delta += 1;
+        }
+        return shuffle([correct, ...distractors]).map(String);
+      }
+
+      function formatSignedNumber(value) {
+        return value < 0 ? `−${Math.abs(value)}` : String(value);
+      }
+
+      function makeAdditionQuestion(difficulty) {
+        let terms = [];
+        let answer = 0;
+        if (difficulty === "easy") {
+          const singleDigit = randomInt(1, 9);
+          const other = Math.random() < 0.5 ? randomInt(1, 9) : randomInt(10, 99);
+          terms = shuffle([singleDigit, other]);
+          answer = terms.reduce((sum, value) => sum + value, 0);
+        } else if (difficulty === "medium") {
+          const count = randomInt(2, 3);
+          terms = Array.from({ length: count }, () => randomInt(10, 99));
+          answer = terms.reduce((sum, value) => sum + value, 0);
+        } else {
+          const count = randomInt(3, 4);
+          const magnitudes = Array.from({ length: count }, () => randomInt(10, 999));
+          let signed = magnitudes.map(value => Math.random() < 0.22 ? -value : value);
+          answer = signed.reduce((sum, value) => sum + value, 0);
+          const wantNegative = Math.random() < 0.2;
+          if (answer === 0) {
+            signed[0] = signed[0] < 0 ? signed[0] - 1 : signed[0] + 1;
+            answer = signed.reduce((sum, value) => sum + value, 0);
+          }
+          if ((answer < 0) !== wantNegative) {
+            signed = signed.map(value => -value);
+            answer = -answer;
+          }
+          terms = signed;
+        }
+        const prompt = terms.map((value, index) => {
+          if (index === 0) return formatSignedNumber(value);
+          return value < 0 ? `− ${Math.abs(value)}` : `+ ${value}`;
+        }).join(" ") + " = ?";
+        return { prompt, answer, operands: terms };
+      }
+
+      function subtractionHasBorrow(minuend, subtrahend) {
+        return Math.floor(minuend / 10) < Math.floor(subtrahend / 10) || minuend % 10 < subtrahend % 10;
+      }
+
+      function makeSubtractionQuestion(difficulty) {
+        let a, b;
+        if (difficulty === "easy") {
+          let attempts = 0;
+          do {
+            a = randomInt(1, 99);
+            b = randomInt(1, 99);
+            if (a < b) [a, b] = [b, a];
+            attempts += 1;
+          } while (subtractionHasBorrow(a, b) && attempts < 500);
+          if (subtractionHasBorrow(a, b)) { a = 86; b = 32; }
+        } else if (difficulty === "medium") {
+          a = randomInt(10, 99);
+          b = randomInt(10, 99);
+          if (a < b) [a, b] = [b, a];
+        } else {
+          a = randomInt(10, 999);
+          b = randomInt(10, 999);
+          const wantNegative = Math.random() < 0.25;
+          if ((a < b) !== wantNegative) [a, b] = [b, a];
+        }
+        const answer = a - b;
+        return { prompt: `${a} − ${b} = ?`, answer, operands: [a, b] };
+      }
+
+      function applyRareSpecialOperand(digits) {
+        const roll = Math.random();
+        let special = null;
+        if (roll < 0.02) special = 0;
+        else if (roll < 0.07) special = 1;
+        if (special !== null) digits[randomInt(0, digits.length - 1)] = special;
+        return digits;
+      }
+
+      function makeMultiplicationQuestion(difficulty) {
+        let factors;
+        if (difficulty === "easy") {
+          factors = applyRareSpecialOperand([randomInt(2, 9), randomInt(2, 9)]);
+        } else if (difficulty === "medium") {
+          factors = [randomInt(10, 99), randomInt(10, 99)];
+        } else {
+          const twoDigit = randomInt(10, 99);
+          const singleDigits = applyRareSpecialOperand([randomInt(2, 9), randomInt(2, 9)]);
+          factors = [twoDigit, ...singleDigits];
+          const negativeRequested = Math.random() < 0.18;
+          if (negativeRequested && !factors.includes(0)) {
+            const target = randomInt(1, 2);
+            factors[target] *= -1;
+          }
+        }
+        const answer = factors.reduce((product, value) => product * value, 1);
+        const prompt = `${factors.map(formatSignedNumber).join(" × ")} = ?`;
+        return { prompt, answer, operands: factors };
+      }
+
+      function positiveDivisorsInRange(number, min, max) {
+        const result = [];
+        for (let divisor = min; divisor <= Math.min(max, Math.abs(number)); divisor += 1) {
+          if (number % divisor === 0) result.push(divisor);
+        }
+        return result;
+      }
+
+      function makeDivisionQuestion(difficulty) {
+        let dividend, divisor;
+        if (difficulty === "easy") {
+          const roll = Math.random();
+          if (roll < 0.025) {
+            dividend = 0;
+            divisor = randomInt(2, 9);
+          } else if (roll < 0.045) {
+            dividend = 1;
+            divisor = 1;
+          } else if (roll < 0.07) {
+            dividend = randomInt(2, 9);
+            divisor = 1;
+          } else {
+            divisor = randomInt(2, 9);
+            const possibleDividends = [];
+            for (let quotient = 1; quotient * divisor <= 9; quotient += 1) {
+              possibleDividends.push(quotient * divisor);
+            }
+            dividend = possibleDividends[randomInt(0, possibleDividends.length - 1)];
+          }
+        } else {
+          const minimum = difficulty === "medium" ? 10 : 100;
+          const maximum = difficulty === "medium" ? 99 : 999;
+          dividend = randomInt(minimum, maximum);
+          const allowUnitDivisor = Math.random() < 0.025;
+          let possibleDivisors = positiveDivisorsInRange(dividend, 2, maximum);
+          if (allowUnitDivisor) possibleDivisors.push(1);
+          if (!possibleDivisors.length) possibleDivisors = [dividend];
+          divisor = possibleDivisors[randomInt(0, possibleDivisors.length - 1)];
+          if (difficulty === "hard" && Math.random() < 0.2) dividend *= -1;
+        }
+        const answer = dividend / divisor;
+        const prompt = `${formatSignedNumber(dividend)} ÷ ${divisor} = ?`;
+        return { prompt, answer, operands: [dividend, divisor] };
+      }
+
+      function makeNumberNode(value) {
+        return { kind: "number", value };
+      }
+
+      function makeVariableNode(value) {
+        return { kind: "variable", value };
+      }
+
+      function applyAstOperation(operator, left, right) {
+        if (operator === "+") return left + right;
+        if (operator === "-") return left - right;
+        if (operator === "*") return left * right;
+        if (operator === "/") {
+          if (right === 0 || left % right !== 0) return null;
+          return left / right;
+        }
+        return null;
+      }
+
+      function makeOperationNode(operator, left, right, difficulty) {
+        if (!left || !right || right.value === 0 && operator === "/") return null;
+        const value = applyAstOperation(operator, left.value, right.value);
+        if (value === null || !Number.isInteger(value) || Math.abs(value) > 100000) return null;
+        if (difficulty === "medium" && value < 0) return null;
+        return { kind: "operation", operator, left, right, value };
+      }
+
+      function buildMixedExpressionTree(operations, difficulty) {
+        if (operations === 0) {
+          const max = difficulty === "medium" ? 18 : 25;
+          let value = randomInt(2, max);
+          if (difficulty === "hard" && Math.random() < 0.16) value *= -1;
+          return makeNumberNode(value);
+        }
+
+        const operator = ["+", "-", "*", "/"][randomInt(0, 3)];
+        if (operator === "/") {
+          const left = buildMixedExpressionTree(operations - 1, difficulty);
+          if (!left || Math.abs(left.value) < 2) return null;
+          let divisors = positiveDivisorsInRange(Math.abs(left.value), 2, 18);
+          if (!divisors.length) return null;
+          const right = makeNumberNode(divisors[randomInt(0, divisors.length - 1)]);
+          return makeOperationNode(operator, left, right, difficulty);
+        }
+
+        const leftOperations = randomInt(0, operations - 1);
+        const rightOperations = operations - 1 - leftOperations;
+        const left = buildMixedExpressionTree(leftOperations, difficulty);
+        const right = buildMixedExpressionTree(rightOperations, difficulty);
+        if (!left || !right) return null;
+        return makeOperationNode(operator, left, right, difficulty);
+      }
+
+      function collectAstOperators(node, result = []) {
+        if (!node || node.kind !== "operation") return result;
+        result.push(node.operator);
+        collectAstOperators(node.left, result);
+        collectAstOperators(node.right, result);
+        return result;
+      }
+
+      function astPrecedence(operator) {
+        return operator === "+" || operator === "-" ? 1 : 2;
+      }
+
+      function renderArithmeticAst(node, parentOperator = null, side = null) {
+        if (node.kind === "number") return formatSignedNumber(node.value);
+        if (node.kind === "variable") return "x";
+
+        let operator = node.operator;
+        let rightNode = node.right;
+        if (rightNode.kind === "number" && rightNode.value < 0) {
+          if (operator === "+") { operator = "-"; rightNode = makeNumberNode(Math.abs(rightNode.value)); }
+          else if (operator === "-") { operator = "+"; rightNode = makeNumberNode(Math.abs(rightNode.value)); }
+        }
+        const symbols = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+        const expression = `${renderArithmeticAst(node.left, operator, "left")} ${symbols[operator]} ${renderArithmeticAst(rightNode, operator, "right")}`;
+        if (!parentOperator) return expression;
+        const ownPrecedence = astPrecedence(operator);
+        const parentPrecedence = astPrecedence(parentOperator);
+        const needsParentheses = ownPrecedence < parentPrecedence || (side === "right" && ownPrecedence === parentPrecedence);
+        return needsParentheses ? `(${expression})` : expression;
+      }
+
+      function makeMixedArithmeticQuestion(difficulty) {
+        const operationCount = difficulty === "medium" ? randomInt(2, 3) : randomInt(3, 5);
+        const wantNegative = difficulty === "hard" && Math.random() < 0.2;
+        let tree = null;
+        for (let attempt = 0; attempt < 1200 && !tree; attempt += 1) {
+          if (wantNegative) {
+            const leftOperations = randomInt(0, operationCount - 1);
+            const rightOperations = operationCount - 1 - leftOperations;
+            let left = buildMixedExpressionTree(leftOperations, "hard");
+            let right = buildMixedExpressionTree(rightOperations, "hard");
+            if (!left || !right || left.value === right.value) continue;
+            if (left.value > right.value) [left, right] = [right, left];
+            const candidate = makeOperationNode("-", left, right, "hard");
+            if (!candidate || candidate.value >= 0) continue;
+            const operators = collectAstOperators(candidate);
+            if (new Set(operators).size < 2) continue;
+            tree = candidate;
+          } else {
+            const candidate = buildMixedExpressionTree(operationCount, difficulty);
+            if (!candidate || candidate.value < 0) continue;
+            const operators = collectAstOperators(candidate);
+            if (new Set(operators).size < 2) continue;
+            tree = candidate;
+          }
+        }
+        if (!tree) {
+          // Deterministic fallback preserves the requested operation count and answer sign.
+          if (difficulty === "medium") {
+            tree = makeNumberNode(36);
+            const fallbackOps = ["/", "+", "*"];
+            for (let i = 0; i < operationCount - 1; i += 1) {
+              const op = fallbackOps[i];
+              const constant = op === "/" ? 3 : op === "+" ? 5 : 2;
+              tree = makeOperationNode(op, tree, makeNumberNode(constant), "medium");
+            }
+            tree = makeOperationNode("+", tree, makeNumberNode(5), "medium");
+          } else {
+            tree = makeNumberNode(8);
+            const fallbackOps = ["*", "+", "/", "+"];
+            const constants = [7, 4, 2, 5];
+            for (let i = 0; i < operationCount - 1; i += 1) {
+              tree = makeOperationNode(fallbackOps[i], tree, makeNumberNode(constants[i]), "hard");
+            }
+            const finalOperator = wantNegative ? "-" : "+";
+            const finalOperand = wantNegative ? tree.value + 11 : 5;
+            tree = makeOperationNode(finalOperator, tree, makeNumberNode(finalOperand), "hard");
+          }
+        }
+        const answer = tree.value;
+        const expression = renderArithmeticAst(tree);
+        const prompt = `${expression} = ?`;
+        const operators = collectAstOperators(tree);
+        return {
+          type: "arithmetic", typeLabel: QUESTION_TYPE_LABELS.arithmetic, subtype: "mixedArithmetic", subtypeLabel: SUBTYPE_META.mixedArithmetic.label, difficulty,
+          prompt, display: prompt, answer: String(answer), options: makeNumericOptions(answer, difficulty, randomInt(2, 4), difficulty === "hard"),
+          operationCount: operators.length, operators, uniqueKey: `arithmetic:mixedArithmetic:${difficulty}:${expression}`,
+          selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+        };
+      }
+
+      function makeFindXQuestion(difficulty) {
+        const operationCount = difficulty === "medium" ? randomInt(1, 2) : randomInt(2, 4);
+        let variableValue, tree, currentValue, operators;
+        for (let attempt = 0; attempt < 1000; attempt += 1) {
+          variableValue = difficulty === "hard" && Math.random() < 0.22
+            ? -randomInt(2, 60)
+            : randomInt(2, difficulty === "medium" ? 45 : 70);
+          tree = makeVariableNode(variableValue);
+          currentValue = variableValue;
+          operators = [];
+          let valid = true;
+
+          for (let index = 0; index < operationCount; index += 1) {
+            let operator = ["+", "-", "*", "/"][randomInt(0, 3)];
+            let constant = randomInt(2, difficulty === "medium" ? 18 : 25);
+            if (operator === "/") {
+              const divisors = positiveDivisorsInRange(Math.abs(currentValue), 2, 18);
+              if (!divisors.length) operator = ["+", "-", "*"][randomInt(0, 2)];
+              else constant = divisors[randomInt(0, divisors.length - 1)];
+            }
+
+            let nextNode, nextValue;
+            if (index === 0 && operator !== "/" && Math.random() < 0.35) {
+              if (operator === "-") {
+                nextNode = { kind: "operation", operator, left: makeNumberNode(constant), right: tree, value: constant - currentValue };
+              } else {
+                nextNode = { kind: "operation", operator, left: makeNumberNode(constant), right: tree, value: applyAstOperation(operator, constant, currentValue) };
+              }
+              nextValue = nextNode.value;
+            } else {
+              nextNode = makeOperationNode(operator, tree, makeNumberNode(constant), difficulty);
+              if (!nextNode) { valid = false; break; }
+              nextValue = nextNode.value;
+            }
+            if (!Number.isInteger(nextValue) || Math.abs(nextValue) > 100000 || (difficulty === "medium" && nextValue < 0)) { valid = false; break; }
+            tree = nextNode;
+            currentValue = nextValue;
+            operators.push(operator);
+          }
+
+          if (!valid) continue;
+          if (difficulty === "hard" && new Set(operators).size < 2) continue;
+          break;
+        }
+        if (!tree || operators.length !== operationCount) {
+          // Safe fallback with a unique integer solution.
+          variableValue = difficulty === "hard" ? -8 : 8;
+          tree = makeOperationNode("+", makeVariableNode(variableValue), makeNumberNode(7), difficulty === "hard" ? "hard" : "medium");
+          currentValue = variableValue + 7;
+          operators = ["+"];
+          while (operators.length < operationCount) {
+            const node = makeOperationNode("*", tree, makeNumberNode(2), difficulty === "hard" ? "hard" : "medium");
+            tree = node;
+            currentValue = node.value;
+            operators.push("*");
+          }
+        }
+        const expression = renderArithmeticAst(tree);
+        const prompt = `${expression} = ${formatSignedNumber(currentValue)}`;
+        return {
+          type: "arithmetic", typeLabel: QUESTION_TYPE_LABELS.arithmetic, subtype: "findX", subtypeLabel: SUBTYPE_META.findX.label, difficulty,
+          prompt, display: prompt, answer: String(variableValue), options: makeNumericOptions(variableValue, difficulty, randomInt(2, 4), difficulty === "hard"),
+          operationCount: operators.length, operators, unknownValue: variableValue,
+          uniqueKey: `arithmetic:findX:${difficulty}:${prompt}`,
+          selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+        };
+      }
+
+      function makeArithmeticQuestion(difficulty, subtype) {
+        if (subtype === "mixedArithmetic") return makeMixedArithmeticQuestion(difficulty);
+        if (subtype === "findX") return makeFindXQuestion(difficulty);
+
+        let generated;
+        if (subtype === "addition") generated = makeAdditionQuestion(difficulty);
+        else if (subtype === "subtraction") generated = makeSubtractionQuestion(difficulty);
+        else if (subtype === "multiplication") generated = makeMultiplicationQuestion(difficulty);
+        else generated = makeDivisionQuestion(difficulty);
+
+        const answer = generated.answer;
+        return {
+          type: "arithmetic", typeLabel: QUESTION_TYPE_LABELS.arithmetic, subtype, subtypeLabel: SUBTYPE_META[subtype].label, difficulty,
+          operation: subtype, prompt: generated.prompt, display: generated.prompt, operands: generated.operands,
+          answer: String(answer), options: makeNumericOptions(answer, difficulty, randomInt(2, 4), difficulty === "hard"),
+          uniqueKey: `arithmetic:${subtype}:${difficulty}:${generated.prompt}`,
+          selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+        };
+      }
+
+      function makeComparisonExpression(difficulty, requestedKind = null) {
+        // Hard comparison expressions remain within the three approved templates:
+        // (1) signed addition of three two-digit numbers,
+        // (2) subtraction of three two-digit numbers, or
+        // (3) a two-digit number multiplied by a one-digit number.
+        // Medium uses numerical values only. Medium and Hard may include negatives.
+        if (difficulty !== "hard") {
+          const magnitude = randomInt(20, 200);
+          const value = Math.random() < 0.35 ? -magnitude : magnitude;
+          return { text: String(value), value, kind: "number", isExpression: false };
+        }
+
+        const style = requestedKind
+          ? ({ addition3: 0, subtraction3: 1, multiplication2x1: 2 }[requestedKind] ?? randomInt(0, 2))
+          : randomInt(0, 2);
+        if (style === 0) {
+          // Three distinct two-digit addends. Signed terms allow a negative total.
+          let a = randomInt(10, 99);
+          let b = randomInt(10, 99);
+          let c = randomInt(10, 99);
+          while (b === a) b = randomInt(10, 99);
+          while (c === a || c === b) c = randomInt(10, 99);
+          const signed = [a, b, c].map(value => Math.random() < 0.35 ? -value : value);
+          const [sa, sb, sc] = signed;
+          const text = signed.map((value, index) => {
+            const magnitude = Math.abs(value);
+            if (index === 0) return value < 0 ? `−${magnitude}` : String(magnitude);
+            return value < 0 ? ` − ${magnitude}` : ` + ${magnitude}`;
+          }).join("");
+          return {
+            text,
+            value: sa + sb + sc,
+            kind: "addition3",
+            parts: signed,
+            isExpression: true
+          };
+        }
+
+        if (style === 1) {
+          // Three-number subtraction can now produce a negative result naturally.
+          const a = randomInt(10, 99);
+          const b = randomInt(10, 99);
+          const c = randomInt(10, 99);
+          return {
+            text: `${a} − ${b} − ${c}`,
+            value: a - b - c,
+            kind: "subtraction3",
+            parts: [a, b, c],
+            isExpression: true
+          };
+        }
+
+        // A negative factor makes the product negative without changing its shape.
+        let a = randomInt(10, 99);
+        let b = randomInt(2, 9);
+        if (Math.random() < 0.35) {
+          if (Math.random() < 0.5) a = -a;
+          else b = -b;
+        }
+        return {
+          text: `${a} × ${b}`,
+          value: a * b,
+          kind: "multiplication2x1",
+          parts: [a, b],
+          isExpression: true
+        };
+      }
+
+      function resolvedExpression(expr) {
+        if (typeof expr.value === "number") return expr;
+        if (expr.recompute) {
+          const match = expr.text.match(/^(-?\d+) × (-?\d+)$/);
+          return { text: expr.text, value: Number(match[1]) * Number(match[2]) };
+        }
+        const n = Number(expr.text);
+        return { text: expr.text, value: n };
+      }
+
+      function formatSignedAdditionTerms(parts) {
+        return parts.map((value, index) => {
+          const magnitude = Math.abs(value);
+          if (index === 0) return value < 0 ? `−${magnitude}` : String(magnitude);
+          return value < 0 ? ` − ${magnitude}` : ` + ${magnitude}`;
+        }).join("");
+      }
+
+      // Construct a fresh, valid Hard comparison expression whose result is exactly target.
+      // The expression format is deliberately different from the source expression whenever possible.
+      function makeComparisonExpressionForTarget(target, kind) {
+        if (kind === "addition3") {
+          for (let attempt = 0; attempt < 6000; attempt += 1) {
+            const aMagnitude = randomInt(10, 99);
+            const bMagnitude = randomInt(10, 99);
+            const a = Math.random() < 0.35 ? -aMagnitude : aMagnitude;
+            const b = Math.random() < 0.35 ? -bMagnitude : bMagnitude;
+            const c = target - a - b;
+            if (Math.abs(c) < 10 || Math.abs(c) > 99) continue;
+            const parts = [a, b, c];
+            return {
+              text: formatSignedAdditionTerms(parts),
+              value: target,
+              kind: "addition3",
+              parts,
+              isExpression: true
+            };
+          }
+          return null;
+        }
+
+        if (kind === "subtraction3") {
+          // Solve a - b - c = target while keeping all three operands two-digit positives.
+          const minA = Math.max(10, target + 20);
+          const maxA = Math.min(99, target + 198);
+          if (minA > maxA) return null;
+          const a = randomInt(minA, maxA);
+          const remaining = a - target;
+          const minB = Math.max(10, remaining - 99);
+          const maxB = Math.min(99, remaining - 10);
+          if (minB > maxB) return null;
+          const b = randomInt(minB, maxB);
+          const c = remaining - b;
+          if (c < 10 || c > 99) return null;
+          return {
+            text: `${a} − ${b} − ${c}`,
+            value: target,
+            kind: "subtraction3",
+            parts: [a, b, c],
+            isExpression: true
+          };
+        }
+
+        if (kind === "multiplication2x1") {
+          if (target === 0) {
+            const twoDigit = randomInt(10, 99);
+            return {
+              text: `${twoDigit} × 0`, value: 0, kind: "multiplication2x1",
+              parts: [twoDigit, 0], isExpression: true
+            };
+          }
+          const candidates = [];
+          for (let oneDigit = 2; oneDigit <= 9; oneDigit += 1) {
+            if (target % oneDigit !== 0) continue;
+            const twoDigit = target / oneDigit;
+            if (Math.abs(twoDigit) >= 10 && Math.abs(twoDigit) <= 99) {
+              candidates.push([twoDigit, oneDigit]);
+            }
+          }
+          if (!candidates.length) return null;
+          const [twoDigit, oneDigit] = candidates[randomInt(0, candidates.length - 1)];
+          return {
+            text: `${twoDigit} × ${oneDigit}`,
+            value: target,
+            kind: "multiplication2x1",
+            parts: [twoDigit, oneDigit],
+            isExpression: true
+          };
+        }
+
+        return null;
+      }
+
+      function makeEqualHardExpressionPair() {
+        // Pick two different expression structures, then construct the second from the first result.
+        // Addition/subtraction pairs are the reliable fallback; multiplication is used when the
+        // target has a valid two-digit-by-one-digit factorisation.
+        const kindPairs = shuffle([
+          ["addition3", "subtraction3"],
+          ["addition3", "multiplication2x1"],
+          ["subtraction3", "addition3"],
+          ["subtraction3", "multiplication2x1"]
+        ]);
+
+        for (const [baseKind, matchingKind] of kindPairs) {
+          for (let attempt = 0; attempt < 1200; attempt += 1) {
+            const first = makeComparisonExpression("hard", baseKind);
+            const second = makeComparisonExpressionForTarget(first.value, matchingKind);
+            if (second && second.value === first.value && second.text !== first.text) {
+              return [first, second];
+            }
+          }
+        }
+
+        // Deterministic safety net: two different formats with a shared target of 42.
+        return [
+          { text: "10 + 12 + 20", value: 42, kind: "addition3", parts: [10, 12, 20], isExpression: true },
+          { text: "14 × 3", value: 42, kind: "multiplication2x1", parts: [14, 3], isExpression: true }
+        ];
+      }
+
+      function makeComparisonQuestion(difficulty, subtype) {
+        const makeNumberItem = (min, max) => {
+          const value = randomInt(min, max);
+          return { text: String(value), value, isExpression: false, kind: "number" };
+        };
+        const makeSignedNumberItem = (minMagnitude, maxMagnitude, negativeProbability = 0.35) => {
+          const magnitude = randomInt(minMagnitude, maxMagnitude);
+          const value = Math.random() < negativeProbability ? -magnitude : magnitude;
+          return { text: String(value), value, isExpression: false, kind: "number" };
+        };
+
+        const makeHardItem = (preferExpression = false) => {
+          if (preferExpression || Math.random() < 0.5) {
+            const expression = resolvedExpression(makeComparisonExpression("hard"));
+            return { ...expression, isExpression: true };
+          }
+          return makeSignedNumberItem(100, 999);
+        };
+
+        const makeDistinctItems = (count, factory) => {
+          const items = [];
+          const usedValues = new Set();
+          for (let index = 0; index < count; index += 1) {
+            let item;
+            let attempts = 0;
+            do {
+              item = factory(index);
+              attempts += 1;
+            } while (usedValues.has(item.value) && attempts < 150);
+            if (usedValues.has(item.value)) {
+              let fallback = makeSignedNumberItem(100, 999);
+              while (usedValues.has(fallback.value)) fallback = makeSignedNumberItem(100, 999);
+              item = fallback;
+            }
+            usedValues.add(item.value);
+            items.push(item);
+          }
+          return items;
+        };
+
+        if (subtype === "equal") {
+          let left;
+          let right;
+          const areEqual = Math.random() < 0.5;
+
+          if (difficulty === "medium") {
+            left = makeSignedNumberItem(20, 200);
+            if (areEqual) {
+              right = { ...left };
+            } else {
+              do { right = makeSignedNumberItem(20, 200); } while (right.value === left.value);
+            }
+          } else {
+            // Hard equality questions always show at least one approved short expression.
+            // For Yes questions, use target-first construction: 60% expression/expression,
+            // 40% expression/number. The second expression is independently constructed to
+            // reach the first expression's result, preferably using a different format.
+            const useExpressionForRight = Math.random() < 0.6;
+            if (areEqual && useExpressionForRight) {
+              [left, right] = makeEqualHardExpressionPair();
+              left = { ...left, isExpression: true };
+              right = { ...right, isExpression: true };
+            } else {
+              left = resolvedExpression(makeComparisonExpression("hard"));
+              left = { ...left, isExpression: true };
+              if (areEqual) {
+                right = { text: String(left.value), value: left.value, isExpression: false, kind: "number" };
+              } else if (useExpressionForRight) {
+                let attempts = 0;
+                do {
+                  const expression = resolvedExpression(makeComparisonExpression("hard"));
+                  right = { ...expression, isExpression: true };
+                  attempts += 1;
+                } while ((right.value === left.value || right.text === left.text) && attempts < 150);
+                if (right.value === left.value || right.text === left.text) {
+                  let fallback;
+                  do { fallback = makeSignedNumberItem(100, 999); } while (fallback.value === left.value);
+                  right = fallback;
+                }
+              } else {
+                do { right = makeSignedNumberItem(100, 999); } while (right.value === left.value);
+              }
+            }
+          }
+
+          if (Math.random() < 0.5) [left, right] = [right, left];
+          const answer = left.value === right.value ? "YES" : "NO";
+          const comparisonItems = [left, right];
+          return {
+            type: "comparison", typeLabel: QUESTION_TYPE_LABELS.comparison, subtype, subtypeLabel: SUBTYPE_META[subtype].label, difficulty,
+            prompt: "Are these equal?", display: "Are these equal?", comparisonItems,
+            comparisonValues: [left.value, right.value],
+            leftExpression: left.text, rightExpression: right.text, leftValue: left.value, rightValue: right.value,
+            optionLabels: ["Yes", "No"], answer, options: ["YES", "NO"],
+            uniqueKey: `comparison:${subtype}:${difficulty}:${left.text}:${right.text}`,
+            selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+          };
+        }
+
+        const optionCount = difficulty === "easy" ? 2 : difficulty === "medium" ? 3 : randomInt(2, 4);
+        const items = difficulty === "hard"
+          ? makeDistinctItems(optionCount, index => makeHardItem(index === 0))
+          : difficulty === "medium"
+            ? makeDistinctItems(optionCount, () => makeSignedNumberItem(20, 200))
+            : makeDistinctItems(optionCount, () => makeNumberItem(1, 99));
+
+        // Larger/smaller prompts contain no values; all candidates appear in the options.
+        const correctItem = items.reduce((best, item) => {
+          if (subtype === "larger") return item.value > best.value ? item : best;
+          return item.value < best.value ? item : best;
+        }, items[0]);
+        const optionLabels = items.map(item => item.text);
+        const options = [...optionLabels];
+        const prompt = subtype === "larger" ? "Which is larger?" : "Which is smaller?";
+        return {
+          type: "comparison", typeLabel: QUESTION_TYPE_LABELS.comparison, subtype, subtypeLabel: SUBTYPE_META[subtype].label, difficulty,
+          prompt, display: prompt, comparisonItems: items,
+          optionLabels, answer: correctItem.text, options,
+          uniqueKey: `comparison:${subtype}:${difficulty}:${items.map(item => `${item.value}:${item.text}`).join("|")}`,
+          selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+        };
+      }
+
+      function isPrimeNumber(n) {
+        if (n < 2) return false;
+        for (let d = 2; d * d <= n; d += 1) if (n % d === 0) return false;
+        return true;
+      }
+      function isPerfectSquare(n) { const root = Math.round(Math.sqrt(n)); return root * root === n; }
+      function isPerfectCube(n) { const root = Math.round(Math.cbrt(n)); return root * root * root === n; }
+
+      function makePropertyQuestion(difficulty, property) {
+        const ranges = { easy: [2, 50], medium: [20, 200], hard: [50, 500] };
+        const [min, max] = ranges[difficulty];
+        let fixedNumber = null;
+
+        if (property === "factor") {
+          const factor = randomInt(2, difficulty === "easy" ? 9 : 18);
+          const minimumMultiplier = Math.max(2, Math.ceil(min / factor));
+          const maximumMultiplier = Math.min(difficulty === "easy" ? 8 : 12, Math.floor(max / factor));
+          const multiplier = randomInt(minimumMultiplier, maximumMultiplier);
+          const answer = factor * multiplier;
+          const options = makeUniqueNumberOptions(answer, n => n % factor !== 0, min, max, difficulty);
+          const prompt = `${factor} is a factor of which number?`;
+          return {
+            type: "numberTheory", typeLabel: QUESTION_TYPE_LABELS.numberTheory, subtype: property, subtypeLabel: SUBTYPE_META[property].label, difficulty,
+            prompt, display: prompt, fixedNumber: factor, answer: String(answer), options: options.map(String),
+            uniqueKey: `numberTheory:factor:${difficulty}:${factor}:${answer}`,
+            selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+          };
+        }
+
+        if (property === "divisible") {
+          let number = randomInt(min, max);
+          const divisors = [];
+          for (let d = 2; d <= Math.min(18, Math.floor(number / 2)); d += 1) if (number % d === 0) divisors.push(d);
+          if (!divisors.length) { number = number - (number % 2); divisors.push(2); }
+          const answer = divisors[randomInt(0, divisors.length - 1)];
+          const candidateDivisors = [];
+          for (let d = 2; d <= 18; d += 1) if (number % d !== 0) candidateDivisors.push(d);
+          const options = shuffle([answer, ...shuffle(candidateDivisors).slice(0, randomInt(1, 3))]).slice(0, 4);
+          const prompt = `${number} is divisible by which number?`;
+          return {
+            type: "numberTheory", typeLabel: QUESTION_TYPE_LABELS.numberTheory, subtype: property, subtypeLabel: SUBTYPE_META[property].label, difficulty,
+            prompt, display: prompt, fixedNumber: number, answer: String(answer), options: shuffle(options).map(String),
+            uniqueKey: `numberTheory:divisible:${difficulty}:${number}:${answer}`,
+            selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+          };
+        }
+
+        const predicate = n => {
+          if (property === "prime") return isPrimeNumber(n);
+          if (property === "composite") return n > 1 && !isPrimeNumber(n);
+          if (property === "square") return isPerfectSquare(n);
+          if (property === "cube") return isPerfectCube(n);
+          if (property === "even") return n % 2 === 0;
+          if (property === "odd") return n % 2 !== 0;
+          return false;
+        };
+        const prompts = {
+          prime: "Which number is prime?", composite: "Which number is composite?",
+          square: "Which number is a perfect square?", cube: "Which number is a perfect cube?",
+          even: "Which number is even?", odd: "Which number is odd?"
+        };
+        const valid = [], invalid = [];
+        for (let n = min; n <= max; n += 1) (predicate(n) ? valid : invalid).push(n);
+        const answer = valid[randomInt(0, valid.length - 1)];
+        const optionCount = randomInt(2, 4);
+        const nearby = invalid.filter(n => Math.abs(n - answer) <= (difficulty === "easy" ? 12 : difficulty === "medium" ? 35 : 70));
+        const wrong = shuffle(nearby.length >= optionCount - 1 ? nearby : invalid).slice(0, optionCount - 1);
+        const options = shuffle([answer, ...wrong]).map(String);
+        const prompt = prompts[property];
+        return {
+          type: "numberTheory", typeLabel: QUESTION_TYPE_LABELS.numberTheory, subtype: property, subtypeLabel: SUBTYPE_META[property].label, difficulty,
+          prompt, display: prompt, answer: String(answer), options,
+          uniqueKey: `numberTheory:${property}:${difficulty}:${options.slice().sort((a,b)=>Number(a)-Number(b)).join(",")}`,
+          selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+        };
+      }
+
+      function makeUniqueNumberOptions(answer, isWrong, min, max, difficulty) {
+        const optionCount = randomInt(2, 4);
+        const candidates = [];
+        const span = difficulty === "easy" ? 12 : difficulty === "medium" ? 35 : 70;
+        for (let n = Math.max(min, answer - span); n <= Math.min(max, answer + span); n += 1) {
+          if (n !== answer && isWrong(n)) candidates.push(n);
+        }
+        const wrong = shuffle(candidates);
+        if (wrong.length < optionCount - 1) {
+          for (let n = min; n <= max; n += 1) if (n !== answer && isWrong(n) && !wrong.includes(n)) wrong.push(n);
+        }
+        return shuffle([answer, ...wrong.slice(0, optionCount - 1)]);
+      }
+
+      function primeFactorization(n) {
+        const factors = [];
+        let remainder = n;
+        for (let p = 2; p * p <= remainder; p += 1) {
+          if (remainder % p !== 0) continue;
+          let exponent = 0;
+          while (remainder % p === 0) { remainder /= p; exponent += 1; }
+          factors.push([p, exponent]);
+        }
+        if (remainder > 1) factors.push([remainder, 1]);
+        return factors;
+      }
+
+      function formatFactorization(n) {
+        const superscripts = { 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+        return primeFactorization(n).map(([prime, exponent]) => `${prime}${exponent === 1 ? "" : (superscripts[exponent] || `^${exponent}`)}`).join(" × ");
+      }
+
+      function makePrimeFactorizationQuestion(difficulty) {
+        const ranges = { easy: [4, 30], medium: [12, 120], hard: [60, 500] };
+        const [min, max] = ranges[difficulty];
+        let number = randomInt(min, max);
+        while (isPrimeNumber(number)) number = randomInt(min, max);
+        const answer = formatFactorization(number);
+        const optionCount = randomInt(2, 4);
+        const wrong = new Set();
+        let attempts = 0;
+        while (wrong.size < optionCount - 1 && attempts < 1000) {
+          attempts += 1;
+          const offset = randomInt(1, Math.max(5, Math.floor((max - min) / 10)));
+          const candidate = Math.max(4, Math.min(max, number + (Math.random() < .5 ? -offset : offset)));
+          if (candidate === number || isPrimeNumber(candidate)) continue;
+          const text = formatFactorization(candidate);
+          if (text !== answer) wrong.add(text);
+        }
+        // Fallback generates distinct factorizations if the nearby candidate pool is exhausted.
+        let fallback = 4;
+        while (wrong.size < optionCount - 1) {
+          if (fallback !== number && !isPrimeNumber(fallback)) {
+            const text = formatFactorization(fallback);
+            if (text !== answer) wrong.add(text);
+          }
+          fallback += 1;
+        }
+        const prompt = `What is the prime factorization of ${number}?`;
+        const options = shuffle([answer, ...Array.from(wrong).slice(0, optionCount - 1)]);
+        return {
+          type: "numberTheory", typeLabel: QUESTION_TYPE_LABELS.numberTheory, subtype: "primeFactorization", subtypeLabel: SUBTYPE_META.primeFactorization.label, difficulty,
+          number, prompt, display: prompt, answer, options,
+          uniqueKey: `numberTheory:primeFactorization:${difficulty}:${number}`,
+          selectedAnswer: null, responseTimeMs: null, status: "unanswered"
+        };
+      }
+
+      function generateQuestion(subtype, difficulty) {
+        const meta = SUBTYPE_META[subtype];
+        if (!meta || !meta.difficulties.includes(difficulty)) throw new Error(`Subtype ${subtype} is unavailable at ${difficulty} difficulty.`);
+        if (meta.category === "arithmetic") return makeArithmeticQuestion(difficulty, subtype);
+        if (meta.category === "comparison") return makeComparisonQuestion(difficulty, subtype);
+        if (subtype === "primeFactorization") return makePrimeFactorizationQuestion(difficulty);
+        return makePropertyQuestion(difficulty, subtype);
+      }
+
+      function shuffleAvoidingSameType(items) {
+        const remaining = shuffle(items);
+        const result = [];
+        const varietyKey = item => `${item.type}:${item.subtype || "general"}`;
+        while (remaining.length) {
+          let index = 0;
+          if (result.length) {
+            const different = remaining.findIndex(item => varietyKey(item) !== varietyKey(result[result.length - 1]));
+            if (different >= 0) index = different;
+          }
+          result.push(remaining.splice(index, 1)[0]);
+        }
+        return result;
+      }
+
+      function makeRound(questionCount, mode, subtypeIds) {
+        const counts = calculateDifficultyCounts(mode, questionCount);
+        const usedQuestions = new Set();
+        const round = [];
+        for (const difficulty of DIFFICULTY_ORDER) {
+          const eligible = shuffle(subtypeIds.filter(subtype => SUBTYPE_META[subtype].difficulties.includes(difficulty)));
+          if (counts[difficulty] > 0 && eligible.length === 0) {
+            throw new Error(`No selected subtypes are available at ${difficulty} difficulty.`);
+          }
+          for (let i = 0; i < counts[difficulty]; i += 1) {
+            const subtype = eligible[i % eligible.length];
+            let question;
+            let attempts = 0;
+            do {
+              question = generateQuestion(subtype, difficulty);
+              attempts += 1;
+            } while (usedQuestions.has(question.uniqueKey) && attempts < 100);
+            usedQuestions.add(question.uniqueKey);
+            round.push(question);
+          }
+        }
+        return shuffleAvoidingSameType(round);
+      }
+
+      function formatTime(milliseconds) {
+        const safeMs = Math.max(0, milliseconds);
+        const totalCentiseconds = Math.floor(safeMs / 10);
+        const minutes = Math.floor(totalCentiseconds / 6000);
+        const seconds = Math.floor((totalCentiseconds % 6000) / 100);
+        const centiseconds = totalCentiseconds % 100;
+        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(centiseconds).padStart(2, "0")}`;
+      }
+
+      function clearAnimation() {
+        if (animationFrame !== null) {
+          cancelAnimationFrame(animationFrame);
+          animationFrame = null;
+        }
+      }
+
+      function clearCountdown() {
+        if (countdownInterval !== null) {
+          window.clearInterval(countdownInterval);
+          countdownInterval = null;
+        }
+        if (countdownGoTimeout !== null) {
+          window.clearTimeout(countdownGoTimeout);
+          countdownGoTimeout = null;
+        }
+      }
+
+      function startCountdown() {
+        if (phase === "countdown" || phase === "playing") return;
+        if (soundEnabled) ensureAudioContext();
+        clearCountdown();
+        clearAnimation();
+        selectedTimeSeconds = noTimeLimit ? null : Number(el.timeLimit.value);
+        selectedQuestionCount = Number(el.questionCount.value);
+        selectedDifficulty = getSelectedDifficultyMode();
+        updateSettingsValidation();
+        if (document.getElementById("start-button").disabled) return;
+        roundDurationMs = selectedTimeSeconds === null ? null : selectedTimeSeconds * 1000;
+        phase = "countdown";
+        el.settingsScreen.hidden = true;
+        el.resultScreen.hidden = true;
+        el.reviewScreen.hidden = true;
+        el.countdownScreen.hidden = false;
+
+        let remaining = COUNTDOWN_SECONDS;
+        el.countdownNumber.textContent = String(remaining);
+        playSound("countdown");
+        countdownInterval = window.setInterval(() => {
+          remaining -= 1;
+          if (remaining > 0) {
+            el.countdownNumber.textContent = String(remaining);
+            playSound("countdown");
+            return;
+          }
+          window.clearInterval(countdownInterval);
+          countdownInterval = null;
+          el.countdownNumber.textContent = "GO!";
+          playSound("go");
+          countdownGoTimeout = window.setTimeout(() => {
+            countdownGoTimeout = null;
+            if (phase === "countdown") beginRound();
+          }, 350);
+        }, 1000);
+      }
+
+      function beginRound() {
+        try {
+          questions = makeRound(selectedQuestionCount, selectedDifficulty, getSelectedSubtypes());
+        } catch (error) {
+          console.error(error);
+          phase = "ready";
+          el.countdownScreen.hidden = true;
+          el.settingsScreen.hidden = false;
+          window.alert("The questions could not be generated. Please try starting the round again.");
+          return;
+        }
+
+        currentIndex = 0;
+        score = 0;
+        incorrect = 0;
+        roundElapsedMs = 0;
+        phase = "playing";
+        roundStart = performance.now();
+        questionStart = roundStart;
+        el.countdownScreen.hidden = true;
+        el.timerMode.textContent = selectedTimeSeconds === null ? "ELAPSED TIME" : "TIME LEFT";
+        el.timer.textContent = selectedTimeSeconds === null
+          ? formatTime(0)
+          : formatTime(roundDurationMs);
+        renderQuestion();
+        clearAnimation();
+        animationFrame = requestAnimationFrame(updateTimer);
+      }
+
+      function updateTimer() {
+        if (phase !== "playing" || isPaused) return;
+        const elapsed = performance.now() - roundStart;
+        if (roundDurationMs === null) {
+          el.timer.textContent = formatTime(elapsed);
+        } else {
+          const remaining = Math.max(0, roundDurationMs - elapsed);
+          el.timer.textContent = formatTime(remaining);
+          if (remaining <= 0) {
+            finishRound("timeout");
+            return;
+          }
+        }
+        animationFrame = requestAnimationFrame(updateTimer);
+      }
+
+      function getOptionLayout(count, index) {
+        if (count === 2) {
+          return index === 0
+            ? { className: "option two-left", position: "left", hint: "A  /  ←" }
+            : { className: "option two-right", position: "right", hint: "D  /  →" };
+        }
+        if (count === 3) {
+          return [
+            { className: "option three-left", position: "left", hint: "A  /  ←" },
+            { className: "option three-middle", position: "middle", hint: "S  /  ↓" },
+            { className: "option three-right", position: "right", hint: "D  /  →" }
+          ][index];
+        }
+        return [
+          { className: "option left", position: "left", hint: "A  /  ←" },
+          { className: "option middle-top", position: "middleTop", hint: "W  /  ↑" },
+          { className: "option middle-bottom", position: "middleBottom", hint: "S  /  ↓" },
+          { className: "option right", position: "right", hint: "D  /  →" }
+        ][index];
+      }
+
+      function renderQuestion() {
+        const question = questions[currentIndex];
+        answered = false;
+        el.counter.textContent = `QUESTION ${String(currentIndex + 1).padStart(2, "0")} / ${selectedQuestionCount}`;
+        el.progress.style.width = `${(currentIndex / selectedQuestionCount) * 100}%`;
+        el.question.replaceChildren();
+        el.question.classList.remove("prompt-question", "question-comparison");
+        el.question.classList.add("prompt-question");
+        el.question.textContent = question.prompt;
+        el.comparisonStimulus.replaceChildren();
+        const isEqualComparison = question.type === "comparison" && question.subtype === "equal";
+        el.comparisonStimulus.classList.toggle("visible", isEqualComparison);
+        if (isEqualComparison) {
+          const items = question.comparisonItems || [
+            { text: String(question.comparisonValues[0]) },
+            { text: String(question.comparisonValues[1]) }
+          ];
+          const left = document.createElement("span");
+          left.textContent = items[0].text;
+          const versus = document.createElement("span");
+          versus.className = "versus";
+          versus.textContent = "VS";
+          const right = document.createElement("span");
+          right.textContent = items[1].text;
+          el.comparisonStimulus.append(left, versus, right);
+        }
+        el.hint.textContent = `${question.typeLabel} · ${question.subtypeLabel} · ${DIFFICULTY_LABELS[question.difficulty]} difficulty`;
+
+        el.options.replaceChildren();
+        el.options.classList.toggle("two-option-layout", question.options.length === 2);
+        question.options.forEach((value, index) => {
+          const layout = getOptionLayout(question.options.length, index);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = layout.className;
+          const visibleValue = question.type === "comparison" ? question.optionLabels[index] : String(value);
+          const compact = String(visibleValue).length > 7;
+          if (compact) button.classList.add("compact-answer");
+          if (["equal", "yes", "no"].includes(String(visibleValue).toLowerCase())) button.classList.add("text-answer");
+          button.setAttribute("aria-label", `Answer ${visibleValue}, ${layout.hint}`);
+          const valueSpan = document.createElement("span");
+          valueSpan.className = "value";
+          valueSpan.textContent = String(visibleValue);
+          const hintSpan = document.createElement("span");
+          hintSpan.className = "key-hint";
+          hintSpan.textContent = layout.hint;
+          button.append(valueSpan, hintSpan);
+          button.addEventListener("click", () => submitAnswer(String(value)));
+          el.options.appendChild(button);
+        });
+        questionStart = performance.now();
+      }
+
+      function triggerAnswerVignette(status) {
+        const vignette = el.answerVignette;
+        if (!vignette || (status !== "correct" && status !== "incorrect")) return;
+        vignette.classList.remove("correct", "incorrect");
+        // Force a style recalculation so consecutive answers can replay the same flash.
+        void vignette.offsetWidth;
+        vignette.classList.add(status);
+      }
+
+      function submitAnswer(value) {
+        if (phase !== "playing" || isPaused || answered) return;
+        const now = performance.now();
+        const elapsed = now - roundStart;
+        if (roundDurationMs !== null && elapsed >= roundDurationMs) {
+          finishRound("timeout");
+          return;
+        }
+
+        answered = true;
+        const question = questions[currentIndex];
+        question.selectedAnswer = String(value);
+        question.responseTimeMs = now - questionStart;
+        question.status = String(value) === String(question.answer) ? "correct" : "incorrect";
+        triggerAnswerVignette(question.status);
+        if (question.status === "correct") {
+          score += 1;
+          playSound("correct");
+        } else {
+          incorrect += 1;
+          playSound("incorrect");
+        }
+
+        currentIndex += 1;
+        if (currentIndex >= selectedQuestionCount) {
+          finishRound("completed");
+        } else {
+          renderQuestion();
+        }
+      }
+
+      function handleKeydown(event) {
+        if (phase !== "playing" || isPaused || event.repeat) return;
+        const key = event.key.toLowerCase();
+        const question = questions[currentIndex];
+        if (!question) return;
+        const count = question.options.length;
+        let position = null;
+
+        if (OPTION_KEYS.left.includes(key)) position = "left";
+        else if (OPTION_KEYS.right.includes(key)) position = "right";
+        else if (count === 4 && OPTION_KEYS.middleTop.includes(key)) position = "middleTop";
+        else if (count === 4 && OPTION_KEYS.middleBottom.includes(key)) position = "middleBottom";
+        else if (count === 3 && OPTION_KEYS.middle.includes(key)) position = "middle";
+        if (!position) return;
+
+        event.preventDefault();
+        const indexByPosition = count === 2
+          ? { left: 0, right: 1 }
+          : count === 3
+            ? { left: 0, middle: 1, right: 2 }
+            : { left: 0, middleTop: 1, middleBottom: 2, right: 3 };
+        if (Object.prototype.hasOwnProperty.call(indexByPosition, position)) {
+          submitAnswer(question.options[indexByPosition[position]]);
+        }
+      }
+
+      function pauseRoundForExit() {
+        if (phase !== "playing" || isPaused) return;
+        isPaused = true;
+        pauseStartedAt = performance.now();
+        clearAnimation();
+        el.exitConfirmScreen.hidden = false;
+        el.continueGameButton.focus();
+      }
+
+      function resumeRoundAfterExit() {
+        if (!isPaused || phase !== "playing") return;
+        const pausedFor = performance.now() - pauseStartedAt;
+        roundStart += pausedFor;
+        questionStart += pausedFor;
+        isPaused = false;
+        pauseStartedAt = 0;
+        el.exitConfirmScreen.hidden = true;
+        animationFrame = requestAnimationFrame(updateTimer);
+        const firstAnswer = el.options.querySelector("button");
+        if (firstAnswer) firstAnswer.focus();
+      }
+
+      function confirmExitToSettings() {
+        if (!isPaused) return;
+        isPaused = false;
+        pauseStartedAt = 0;
+        el.exitConfirmScreen.hidden = true;
+        backToSettings();
+      }
+
+      function getRoundSummary() {
+        const summary = {
+          correct: 0,
+          incorrect: 0,
+          unanswered: 0,
+          attempted: 0,
+          byDifficulty: {
+            easy: { total: 0, correct: 0, incorrect: 0, unanswered: 0, attempted: 0 },
+            medium: { total: 0, correct: 0, incorrect: 0, unanswered: 0, attempted: 0 },
+            hard: { total: 0, correct: 0, incorrect: 0, unanswered: 0, attempted: 0 }
+          }
+        };
+        for (const question of questions) {
+          const group = summary.byDifficulty[question.difficulty];
+          group.total += 1;
+          if (question.status === "correct") {
+            summary.correct += 1;
+            summary.attempted += 1;
+            group.correct += 1;
+            group.attempted += 1;
+          } else if (question.status === "incorrect") {
+            summary.incorrect += 1;
+            summary.attempted += 1;
+            group.incorrect += 1;
+            group.attempted += 1;
+          } else {
+            summary.unanswered += 1;
+            group.unanswered += 1;
+          }
+        }
+        return summary;
+      }
+
+      function renderDifficultyBreakdown(summary) {
+        el.difficultyBreakdown.replaceChildren();
+        for (const difficulty of DIFFICULTY_ORDER) {
+          const data = summary.byDifficulty[difficulty];
+          const row = document.createElement("div");
+          row.className = "difficulty-row";
+          const top = document.createElement("div");
+          top.className = "difficulty-top";
+          const name = document.createElement("span");
+          name.className = "difficulty-name";
+          name.textContent = DIFFICULTY_LABELS[difficulty];
+          const numbers = document.createElement("span");
+          numbers.className = "difficulty-numbers";
+          numbers.textContent = data.total ? `${data.correct}/${data.total} correct` : "Not included";
+          top.append(name, numbers);
+
+          const track = document.createElement("div");
+          track.className = "breakdown-track";
+          const fill = document.createElement("div");
+          fill.className = "breakdown-fill";
+          fill.style.background = DIFFICULTY_COLORS[difficulty];
+          fill.style.width = data.total ? `${(data.correct / data.total) * 100}%` : "0%";
+          track.appendChild(fill);
+
+          const foot = document.createElement("div");
+          foot.className = "difficulty-foot";
+          const accuracy = data.attempted
+            ? `${Math.round((data.correct / data.attempted) * 100)}% accuracy of attempted`
+            : (data.total ? "No questions answered" : "No questions in this category");
+          const unansweredText = data.unanswered ? `${data.unanswered} unanswered` : `${data.incorrect} incorrect`;
+          const left = document.createElement("span");
+          left.textContent = accuracy;
+          const right = document.createElement("span");
+          right.textContent = data.total ? `${data.incorrect} incorrect · ${data.unanswered} unanswered` : unansweredText;
+          foot.append(left, right);
+          row.append(top, track, foot);
+          el.difficultyBreakdown.appendChild(row);
+        }
+      }
+
+      function finishRound(reason) {
+        if (phase !== "playing") return;
+        phase = "finished";
+        clearAnimation();
+        isPaused = false;
+        el.exitConfirmScreen.hidden = true;
+        playSound(reason === "timeout" ? "timeout" : "complete");
+        const rawElapsed = performance.now() - roundStart;
+        roundElapsedMs = roundDurationMs === null ? rawElapsed : Math.min(rawElapsed, roundDurationMs);
+        el.timer.textContent = roundDurationMs === null
+          ? formatTime(roundElapsedMs)
+          : formatTime(Math.max(0, roundDurationMs - roundElapsedMs));
+        el.progress.style.width = reason === "completed"
+          ? "100%"
+          : `${(currentIndex / selectedQuestionCount) * 100}%`;
+
+        const summary = getRoundSummary();
+        el.resultEyebrow.textContent = reason === "timeout" ? "Time's up" : "Round complete";
+        el.resultTitle.textContent = reason === "timeout" ? "Time's up!" : "Nice work!";
+        el.finalScore.textContent = `${summary.correct}/${selectedQuestionCount}`;
+        const accuracy = summary.attempted
+          ? Math.round((summary.correct / summary.attempted) * 100)
+          : 0;
+        el.accuracy.textContent = `${accuracy}%`;
+        el.accuracy.parentElement.querySelector("span").textContent = `Accuracy · ${summary.correct}/${summary.attempted} attempted`;
+        el.totalTime.textContent = formatTime(roundElapsedMs);
+        const answeredQuestions = questions.filter(question => question.responseTimeMs !== null);
+        const average = answeredQuestions.length
+          ? answeredQuestions.reduce((sum, question) => sum + question.responseTimeMs, 0) / answeredQuestions.length
+          : null;
+        el.averageTime.textContent = average === null ? "—" : `${(average / 1000).toFixed(2)}s`;
+        el.correctCount.textContent = String(summary.correct);
+        el.incorrectCount.textContent = String(summary.incorrect);
+        el.unansweredCount.textContent = String(summary.unanswered);
+        renderDifficultyBreakdown(summary);
+        el.resultScreen.hidden = false;
+      }
+
+      function getStatusLabel(status) {
+        return status === "correct" ? "Correct" : status === "incorrect" ? "Incorrect" : "Unanswered";
+      }
+
+      function createReviewCard(question, index) {
+        const card = document.createElement("article");
+        card.className = "review-card";
+        card.dataset.status = question.status;
+
+        const top = document.createElement("div");
+        top.className = "review-card-top";
+        const left = document.createElement("div");
+        left.style.display = "flex";
+        left.style.flexWrap = "wrap";
+        left.style.alignItems = "center";
+        left.style.gap = "9px";
+        const number = document.createElement("span");
+        number.className = "review-number";
+        number.textContent = `Question ${index + 1}`;
+        const difficulty = document.createElement("span");
+        difficulty.className = "review-meta";
+        difficulty.textContent = `${DIFFICULTY_LABELS[question.difficulty]} difficulty`;
+        const type = document.createElement("span");
+        type.className = "review-meta";
+        type.textContent = question.typeLabel;
+        const subtype = document.createElement("span");
+        subtype.className = "review-meta";
+        subtype.textContent = question.subtypeLabel || "";
+        left.append(number, difficulty, type, subtype);
+        const status = document.createElement("span");
+        status.className = `status-pill status-${question.status}`;
+        status.textContent = getStatusLabel(question.status);
+        top.append(left, status);
+
+        const expression = document.createElement("div");
+        expression.className = "review-expression";
+        expression.textContent = question.prompt;
+        if (question.type === "comparison" && question.subtype === "equal" && question.comparisonItems) {
+          const values = document.createElement("div");
+          values.className = "review-details";
+          values.textContent = `Compared: ${question.comparisonItems[0].text} and ${question.comparisonItems[1].text}`;
+          expression.appendChild(values);
+        }
+
+        const optionGrid = document.createElement("div");
+        optionGrid.className = "review-options";
+        question.options.forEach((value, optionIndex) => {
+          const option = document.createElement("div");
+          option.className = "review-option";
+          const isCorrect = String(value) === String(question.answer);
+          const isSelected = String(value) === String(question.selectedAnswer);
+          if (isCorrect) option.classList.add("correct-answer");
+          if (isSelected && question.status === "incorrect") option.classList.add("selected-wrong");
+          if (isSelected && question.status === "correct") option.classList.add("selected-correct");
+          const label = document.createElement("span");
+          label.className = "review-option-label";
+          let labelText = `Option ${optionIndex + 1}`;
+          if (isSelected && question.status === "incorrect") labelText += " · Your answer";
+          else if (isSelected && question.status === "correct") labelText += " · Your answer";
+          else if (isCorrect) labelText += " · Correct";
+          label.textContent = labelText;
+          const answer = document.createElement("span");
+          answer.textContent = question.type === "comparison" ? question.optionLabels[optionIndex] : String(value);
+          option.append(label, answer);
+          optionGrid.appendChild(option);
+        });
+
+        const details = document.createElement("div");
+        details.className = "review-details";
+        const selected = document.createElement("span");
+        selected.innerHTML = "Your answer: <strong></strong>";
+        const answerDisplay = token => {
+          if (token === null || token === undefined) return "No answer recorded";
+          if (question.type !== "comparison") return String(token);
+          const optionIndex = question.options.indexOf(String(token));
+          return optionIndex < 0 ? String(token) : question.optionLabels[optionIndex];
+        };
+        selected.querySelector("strong").textContent = answerDisplay(question.selectedAnswer);
+        const correct = document.createElement("span");
+        correct.innerHTML = "Correct answer: <strong></strong>";
+        correct.querySelector("strong").textContent = answerDisplay(question.answer);
+        const time = document.createElement("span");
+        time.innerHTML = "Response time: <strong></strong>";
+        time.querySelector("strong").textContent = question.responseTimeMs === null ? "—" : `${(question.responseTimeMs / 1000).toFixed(2)}s`;
+        details.append(selected, correct, time);
+
+        card.append(top, expression, optionGrid, details);
+        return card;
+      }
+
+      function buildReviewSubtypeFilters() {
+        el.reviewSubtypeControls.replaceChildren();
+        for (const subtype of SUBTYPE_ORDER) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "filter-button";
+          button.dataset.reviewSubtype = subtype;
+          button.setAttribute("aria-pressed", "false");
+          button.textContent = SUBTYPE_META[subtype].label;
+          button.addEventListener("click", () => {
+            if (activeReviewSubtypes.has(subtype)) activeReviewSubtypes.delete(subtype);
+            else activeReviewSubtypes.add(subtype);
+            renderReview();
+          });
+          el.reviewSubtypeControls.appendChild(button);
+        }
+      }
+
+      function resetReviewFilters() {
+        activeReviewStatus = "all";
+        activeReviewDifficulties.clear();
+        activeReviewCategories.clear();
+        activeReviewSubtypes.clear();
+        el.reviewSubtypeDetails.open = false;
+        renderReview();
+      }
+
+      function updateReviewFilterStates(filteredCount) {
+        document.querySelectorAll("[data-review-status]").forEach(button => {
+          button.setAttribute("aria-pressed", String(button.dataset.reviewStatus === activeReviewStatus));
+        });
+        document.querySelectorAll("[data-review-difficulty]").forEach(button => {
+          button.setAttribute("aria-pressed", String(activeReviewDifficulties.has(button.dataset.reviewDifficulty)));
+        });
+        document.querySelectorAll("[data-review-category]").forEach(button => {
+          button.setAttribute("aria-pressed", String(activeReviewCategories.has(button.dataset.reviewCategory)));
+        });
+        document.querySelectorAll("[data-review-subtype]").forEach(button => {
+          button.setAttribute("aria-pressed", String(activeReviewSubtypes.has(button.dataset.reviewSubtype)));
+        });
+        document.querySelectorAll('[data-review-clear="difficulty"]').forEach(button => {
+          button.setAttribute("aria-pressed", String(activeReviewDifficulties.size === 0));
+        });
+        document.querySelectorAll('[data-review-clear="category"]').forEach(button => {
+          button.setAttribute("aria-pressed", String(activeReviewCategories.size === 0));
+        });
+        el.reviewSubtypeSummary.textContent = activeReviewSubtypes.size
+          ? `${activeReviewSubtypes.size} selected`
+          : "All subtypes";
+        el.reviewFilterCount.textContent = `Showing ${filteredCount} of ${questions.length} questions`;
+      }
+
+      function renderReview() {
+        el.reviewList.replaceChildren();
+        const filteredQuestions = questions
+          .map((question, index) => ({ question, index }))
+          .filter(item => activeReviewStatus === "all" || item.question.status === activeReviewStatus)
+          .filter(item => activeReviewDifficulties.size === 0 || activeReviewDifficulties.has(item.question.difficulty))
+          .filter(item => activeReviewCategories.size === 0 || activeReviewCategories.has(item.question.type))
+          .filter(item => activeReviewSubtypes.size === 0 || activeReviewSubtypes.has(item.question.subtype));
+        updateReviewFilterStates(filteredQuestions.length);
+        if (filteredQuestions.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "review-empty";
+          empty.textContent = "No questions match the selected filters.";
+          el.reviewList.appendChild(empty);
+          return;
+        }
+        for (const item of filteredQuestions) {
+          el.reviewList.appendChild(createReviewCard(item.question, item.index));
+        }
+      }
+
+      function openReview() {
+        if (phase !== "finished") return;
+        el.resultScreen.hidden = true;
+        el.reviewScreen.hidden = false;
+        const summary = getRoundSummary();
+        el.reviewSubtitle.textContent = `${questions.length} questions · ${summary.correct} correct · ${summary.incorrect} incorrect · ${summary.unanswered} unanswered`;
+        resetReviewFilters();
+      }
+
+      function backToResults() {
+        if (phase !== "finished") return;
+        el.reviewScreen.hidden = true;
+        el.resultScreen.hidden = false;
+      }
+
+      function backToSettings() {
+        clearCountdown();
+        clearAnimation();
+        isPaused = false;
+        pauseStartedAt = 0;
+        el.exitConfirmScreen.hidden = true;
+        phase = "ready";
+        questions = [];
+        currentIndex = 0;
+        score = 0;
+        incorrect = 0;
+        roundElapsedMs = 0;
+        answered = false;
+        el.countdownScreen.hidden = true;
+        el.resultScreen.hidden = true;
+        el.reviewScreen.hidden = true;
+        el.settingsScreen.hidden = false;
+        el.counter.textContent = "READY";
+        updateSettingsTimerPreview();
+        el.progress.style.width = "0%";
+        el.question.textContent = "Ready?";
+        el.hint.textContent = "Configure your round to begin";
+        el.options.replaceChildren();
+        el.options.classList.remove("two-option-layout");
+        updateMixPreview();
+      }
+
+      function updateSettingsTimerPreview() {
+        const seconds = noTimeLimit ? null : Number(el.timeLimit.value);
+        el.timerMode.textContent = seconds === null ? "ELAPSED TIME" : "ROUND TIME";
+        el.timer.textContent = seconds === null ? "00:00.00" : formatTime(seconds * 1000);
+        updateSliderOutputs();
+      }
+
+      const infoModal = document.getElementById("info-modal");
+      const infoButton = document.getElementById("info-button");
+      const infoCloseButton = document.getElementById("info-close-button");
+      function closeInfoModal() {
+        infoModal.hidden = true;
+        infoButton.focus();
+      }
+      infoButton.addEventListener("click", () => {
+        infoModal.hidden = false;
+        infoCloseButton.focus();
+      });
+      infoCloseButton.addEventListener("click", closeInfoModal);
+      infoModal.addEventListener("click", event => {
+        if (event.target === infoModal) closeInfoModal();
+      });
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && !infoModal.hidden) closeInfoModal();
+        else if (event.key === "Escape" && !el.exitConfirmScreen.hidden) resumeRoundAfterExit();
+      });
+
+      document.getElementById("start-button").addEventListener("click", startCountdown);
+      document.getElementById("play-again-button").addEventListener("click", startCountdown);
+      el.settingsSoundToggle.addEventListener("click", toggleSound);
+      el.gameSoundToggle.addEventListener("click", toggleSound);
+      el.gameBackButton.addEventListener("click", pauseRoundForExit);
+      el.continueGameButton.addEventListener("click", resumeRoundAfterExit);
+      el.confirmExitButton.addEventListener("click", confirmExitToSettings);
+      document.querySelectorAll("[data-review-status]").forEach(button => {
+        button.addEventListener("click", () => {
+          activeReviewStatus = button.dataset.reviewStatus;
+          renderReview();
+        });
+      });
+      document.querySelectorAll("[data-review-difficulty]").forEach(button => {
+        button.addEventListener("click", () => {
+          const difficulty = button.dataset.reviewDifficulty;
+          if (activeReviewDifficulties.has(difficulty)) activeReviewDifficulties.delete(difficulty);
+          else activeReviewDifficulties.add(difficulty);
+          renderReview();
+        });
+      });
+      document.querySelectorAll("[data-review-category]").forEach(button => {
+        button.addEventListener("click", () => {
+          const category = button.dataset.reviewCategory;
+          if (activeReviewCategories.has(category)) activeReviewCategories.delete(category);
+          else activeReviewCategories.add(category);
+          renderReview();
+        });
+      });
+      document.querySelectorAll("[data-review-clear]").forEach(button => {
+        button.addEventListener("click", () => {
+          if (button.dataset.reviewClear === "difficulty") activeReviewDifficulties.clear();
+          if (button.dataset.reviewClear === "category") activeReviewCategories.clear();
+          renderReview();
+        });
+      });
+      el.clearReviewFilters.addEventListener("click", resetReviewFilters);
+      buildReviewSubtypeFilters();
+      updateSoundButtons();
+      document.getElementById("cancel-countdown-button").addEventListener("click", backToSettings);
+      document.getElementById("review-button").addEventListener("click", openReview);
+      document.getElementById("back-to-settings-button").addEventListener("click", backToSettings);
+      document.getElementById("review-back-button").addEventListener("click", backToResults);
+      document.getElementById("review-back-bottom-button").addEventListener("click", backToResults);
+      el.timeLimit.addEventListener("input", updateSettingsTimerPreview);
+      el.noTimeToggle.addEventListener("click", () => {
+        noTimeLimit = !noTimeLimit;
+        updateSettingsTimerPreview();
+      });
+      el.questionCount.addEventListener("input", () => {
+        updateSliderOutputs();
+        updateMixPreview();
+        updateSubtypeControls();
+      });
+      document.querySelectorAll(".difficulty-choice").forEach(button => {
+        button.addEventListener("click", () => {
+          el.difficulty.value = button.dataset.difficulty;
+          el.difficulty.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      });
+      el.difficulty.addEventListener("input", () => {
+        const currentIndex = Number(el.difficulty.value);
+        if (currentIndex < lastDifficultyIndex) removeSubtypesUnavailableAtCurrentDifficulty();
+        lastDifficultyIndex = currentIndex;
+        updateSliderOutputs();
+        updateMixPreview();
+        updateSubtypeControls();
+      });
+      document.querySelectorAll(".category-toggle").forEach(button => {
+        button.addEventListener("click", () => handleCategoryChange(button.closest(".category-card")));
+      });
+      document.querySelectorAll("[data-subtype]").forEach(button => {
+        button.addEventListener("click", () => {
+          const subtype = button.dataset.subtype;
+          if (selectedSubtypes.has(subtype)) {
+            selectedSubtypes.delete(subtype);
+          } else {
+            selectedSubtypes.add(subtype);
+            raiseDifficultyToCover([subtype]);
+          }
+          updateSubtypeControls();
+        });
+      });
+      document.addEventListener("keydown", handleKeydown);
+
+      lastDifficultyIndex = Number(el.difficulty.value);
+      updateSettingsTimerPreview();
+      updateSliderOutputs();
+      updateMixPreview();
+      updateSubtypeControls();
+      backToSettings();
+    })();
+  </script>
+</body>
+</html>

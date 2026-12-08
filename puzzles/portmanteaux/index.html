@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="Solve wordplay clues by joining two words that share four consecutive letters." name="description" />
+  <title>Portmanteaux | Pocket Puzzles</title>
+  <link href="https://fonts.googleapis.com" rel="preconnect" />
+  <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Poppins:wght@600;700;800&amp;display=swap"
+    rel="stylesheet" />
+  <!-- Shared site theme and navigation. These paths assume this file is at puzzles/portmanteaux/index.html. -->
+  <link href="../../css/theme.css" rel="stylesheet" />
+  <link href="../../css/components.css" rel="stylesheet" />
+  <script src="../../js/theme.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--color-background);
+      color: var(--color-text);
+      font-family: "DM Sans", system-ui, sans-serif;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+
+    .page-shell {
+      width: min(calc(100% - 40px), 1100px);
+      margin: 0 auto;
+      padding: 90px 0 60px;
+    }
+
+    .hero {
+      max-width: 1280px;
+      margin-top: 24px;
+      margin-bottom: 40px;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      font-size: .85rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--color-primary);
+    }
+
+    .hero h1 {
+      margin: 0 0 28px;
+      text-align: center;
+      font-size: clamp(3.2rem, 4vw, 7rem);
+      line-height: .9;
+      font-weight: 800;
+      letter-spacing: -.05em;
+      color: var(--color-text);
+      font-family: "Poppins", system-ui, sans-serif;
+    }
+
+    .story {
+      max-width: 1000px;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    .story p {
+      margin: 0 0 14px;
+      text-align: justify;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .story p:last-child {
+      margin-bottom: 0;
+    }
+
+    .story strong {
+      color: var(--color-text);
+    }
+
+    .question {
+      padding: 24px;
+      background: var(--color-background-dark);
+      color: var(--color-text-light);
+      border-radius: 16px;
+      text-align: center;
+      margin: 40px 60px;
+    }
+
+    .question h2 {
+      max-width: 800px;
+      margin: 0 auto;
+      font-size: clamp(1.8rem, 1vw, 3rem);
+      line-height: 1.5;
+      letter-spacing: -.03em;
+      color: var(--color-background);
+    }
+
+    .section {
+      margin-bottom: 45px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1;
+      letter-spacing: -.03em;
+      color: var(--color-text);
+    }
+
+    .answer-length {
+      display: inline-block;
+      margin-left: 7px;
+      color: var(--color-text-muted);
+      font-size: .85em;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 14px;
+    }
+
+    @media (max-width: 800px) {
+      .page-shell {
+        width: calc(100% - 30px);
+        padding-top: 80px;
+      }
+
+      .clues {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .page-shell {
+        width: min(100% - 24px, 900px);
+        padding: 68px 0 40px;
+      }
+
+      .hero h1 {
+        font-size: clamp(2.8rem, 11vw, 3.5rem);
+        line-height: 1;
+      }
+
+      .story p {
+        font-size: 1rem;
+      }
+
+      .question {
+        padding: 30px 20px;
+        margin: 32px 0;
+      }
+
+      .intro {
+        padding: 16px;
+      }
+
+      .clue-item {
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 10px;
+        padding: 15px 13px;
+      }
+
+      .clue-number {
+        width: 29px;
+        height: 29px;
+        font-size: 14px;
+      }
+
+      .clue-text {
+        font-size: 16px;
+      }
+
+      .utility-row {
+        align-items: flex-start;
+      }
+
+      .utility-actions {
+        width: 100%;
+      }
+
+      .action-button {
+        flex: 1;
+      }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .clue-list {
+      display: grid;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: clue;
+    }
+
+    .clue-item {
+      counter-increment: clue;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      padding: 18px 20px;
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      background: var(--color-surface);
+      box-shadow: 0 2px 8px var(--color-shadow);
+    }
+
+    .clue-number {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--color-accent-light);
+      color: var(--color-text);
+      font-family: "Poppins", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .clue-number::before {
+      content: counter(clue);
+    }
+
+    .clue-content {
+      min-width: 0;
+    }
+
+    .clue-text {
+      margin: 2px 0 12px;
+      font-size: 17px;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+
+    .answer-input {
+      display: block;
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--color-border-strong);
+      border-radius: 8px;
+      outline: none;
+      background: var(--color-background);
+      color: var(--color-text);
+      font-size: 16px;
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .answer-input::placeholder {
+      color: var(--color-text-muted);
+      opacity: .8;
+    }
+
+    .answer-input:focus {
+      border-color: var(--color-focus);
+      box-shadow: 0 0 0 3px var(--color-active);
+    }
+
+    .utility-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      padding: 16px 0 0;
+    }
+
+    .progress-text {
+      margin: 0;
+      color: var(--color-text-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .utility-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-button {
+      min-height: 42px;
+      padding: 9px 16px;
+      border: 1px solid var(--color-primary);
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: var(--color-primary-text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-button.secondary {
+      background: transparent;
+      color: var(--color-text);
+    }
+
+    .action-button:hover {
+      background: var(--color-primary-hover);
+      color: var(--color-primary-text);
+    }
+
+    .action-button:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    .save-status {
+      min-height: 20px;
+      margin: 12px 0 0;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      text-align: right;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition: none !important;
+      }
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 14px;
+    }
+
+    .reveal-all-button {
+      min-height: 38px;
+      padding: 7px 13px;
+      font-size: 13px;
+    }
+
+    .answer-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .answer-row .answer-input {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .reveal-button {
+      flex: 0 0 auto;
+      min-height: 46px;
+      padding: 8px 11px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s ease, color .15s ease, border-color .15s ease;
+    }
+
+    .reveal-button:hover {
+      border-color: var(--color-border-strong);
+      background: var(--color-surface);
+      color: var(--color-text);
+    }
+
+    .reveal-button:focus-visible {
+      outline: 3px solid var(--color-focus);
+      outline-offset: 2px;
+    }
+
+    .answer-reveal {
+      margin: 9px 0 0;
+      padding: 9px 12px;
+      border-left: 3px solid var(--color-primary);
+      border-radius: 0 7px 7px 0;
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .025em;
+    }
+
+    .answer-reveal[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 420px) {
+      .answer-row {
+        flex-wrap: wrap;
+      }
+
+      .answer-row .answer-input {
+        flex-basis: 100%;
+      }
+
+      .reveal-button {
+        min-height: 36px;
+        padding: 6px 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="site-menu"></div>
+  <main class="page-shell">
+    <section class="hero">
+      <p class="eyebrow">Word Puzzle · Portmanteaux</p>
+      <h1>Portmanteaux</h1>
+
+      <section class="question">
+        <h2>Can you identify both words hidden in each clue and combine them?</h2>
+      </section>
+
+      <div class="story">
+        <p>Each clue describes two different words. Your task is to identify both words and combine them into a single
+          portmanteau.</p>
+        <p>The two words in every answer share <strong>four consecutive letters</strong>. These four letters form the
+          overlap between the words: the last four letters of the first word must match the first four letters of the
+          second word.</p>
+        <p>Write the first word in full, followed by the part of the second word that comes after the shared four
+          letters. The overlapping letters should appear only once in the final answer.</p>
+        <p>The word whose meaning is given first in the clue must also appear first in the portmanteau. Write the
+          resulting answer as one continuous word, without spaces or hyphens.</p>
+        <p><strong>Eg. A live music performance's credential = CONCERTIFICATE<br>CONCERT + CERTIFICATE</strong>
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-heading">
+        <h2>The clues</h2>
+      </div>
+
+      <div class="top-actions">
+        <button aria-expanded="false" class="action-button secondary reveal-all-button" id="reveal-all"
+          type="button">Reveal all answers</button>
+      </div>
+
+      <ol aria-label="Puzzle clues" class="clue-list" id="clue-list">
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">10 cubed things to eat <span class="answer-length">(14 letters)</span></p>
+            <label class="sr-only" for="answer-1">Answer to clue 1</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="1" id="answer-1" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="1" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="1" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">Running away of a hair care product <span class="answer-length">(14 letters)</span></p>
+            <label class="sr-only" for="answer-2">Answer to clue 2</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="2" id="answer-2" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="2" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="2" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">An artificial and silicon baby developer <span class="answer-length">(10
+                letters)</span></p>
+            <label class="sr-only" for="answer-3">Answer to clue 3</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="3" id="answer-3" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="3" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="3" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">Not seeing eye to eye with the foliage and plants <span class="answer-length">(12
+                letters)</span></p>
+            <label class="sr-only" for="answer-4">Answer to clue 4</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="4" id="answer-4" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="4" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="4" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">Hang the swinging weight <span class="answer-length">(11 letters)</span></p>
+            <label class="sr-only" for="answer-5">Answer to clue 5</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="5" id="answer-5" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="5" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="5" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">Petroleum jelly's bloodline <span class="answer-length">(11 letters)</span></p>
+            <label class="sr-only" for="answer-6">Answer to clue 6</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="6" id="answer-6" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="6" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="6" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">A wrongly drawn quadrilateral <span class="answer-length">(14 letters)</span></p>
+            <label class="sr-only" for="answer-7">Answer to clue 7</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="7" id="answer-7" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="7" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="7" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">The ruling party's mind reader <span class="answer-length">(14 letters)</span></p>
+            <label class="sr-only" for="answer-8">Answer to clue 8</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="8" id="answer-8" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="8" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="8" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">A black and white list of dates <span class="answer-length">(13 letters)</span></p>
+            <label class="sr-only" for="answer-9">Answer to clue 9</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="9" id="answer-9" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="9" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="9" hidden></p>
+          </div>
+        </li>
+        <li class="clue-item">
+          <span class="clue-number" aria-hidden="true"></span>
+          <div class="clue-content">
+            <p class="clue-text">Computer generated person from rome <span class="answer-length">(10 letters)</span></p>
+            <label class="sr-only" for="answer-10">Answer to clue 10</label>
+            <div class="answer-row">
+              <input autocomplete="off" class="answer-input" data-answer="10" id="answer-10" placeholder="Your answer…"
+                type="text" />
+              <button aria-expanded="false" class="reveal-button" data-reveal-button="10" type="button">Reveal
+                answer</button>
+            </div>
+            <p aria-live="polite" class="answer-reveal" data-reveal-for="10" hidden></p>
+          </div>
+        </li>
+      </ol>
+
+      <div class="utility-row">
+        <p aria-live="polite" class="progress-text" id="progress">0 of 10 answers filled</p>
+        <div class="utility-actions">
+          <button class="action-button secondary" id="clear-answers" type="button">Clear answers</button>
+        </div>
+      </div>
+      <p aria-live="polite" class="save-status" id="save-status">Your answers are saved in this browser.</p>
+    </section>
+  </main>
+
+  <!-- Shared footer: populated by components.js -->
+  <div id="site-footer"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "pocket-puzzles-portmanteaux-progress-v4";
+      const inputs = Array.from(document.querySelectorAll("[data-answer]"));
+      const progress = document.getElementById("progress");
+      const saveStatus = document.getElementById("save-status");
+      const clearButton = document.getElementById("clear-answers");
+      const revealAllButton = document.getElementById("reveal-all");
+
+      // Edit this answer key when you want to change or complete the reveals.
+      // Clue 3 is intentionally left blank because its answer is not yet confirmed.
+      const ANSWER_KEY = {
+        1: "THOUSANDWICHES",
+        2: "ABSCONDITIONER",
+        3: "COMPUTERUS",
+        4: "DISAGREENERY",
+        5: "SUSPENDULUM",
+        6: "VASELINEAGE",
+        7: "INCORRECTANGLE",
+        8: "GOVERNMENTALIST",
+        9: "GRAYSCALENDAR",
+        10: "DIGITALIAN"
+      };
+
+      const revealButtons = Array.from(document.querySelectorAll("[data-reveal-button]"));
+      const revealBlocks = Array.from(document.querySelectorAll("[data-reveal-for]"));
+
+      function updateProgress() {
+        const filled = inputs.filter(input => input.value.trim() !== "").length;
+        progress.textContent = `${filled} of ${inputs.length} answers filled`;
+      }
+
+      function saveAnswers() {
+        const answers = {};
+        inputs.forEach(input => { answers[input.dataset.answer] = input.value; });
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(answers));
+          saveStatus.textContent = "Saved in this browser.";
+        } catch (error) {
+          saveStatus.textContent = "Automatic saving is unavailable in this browser.";
+        }
+        updateProgress();
+      }
+
+      function restoreAnswers() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+          inputs.forEach(input => {
+            if (typeof saved[input.dataset.answer] === "string") {
+              input.value = saved[input.dataset.answer];
+            }
+          });
+        } catch (error) {
+          // Start with empty fields if saved data is unavailable or malformed.
+        }
+        updateProgress();
+      }
+
+      function setRevealState(index, show) {
+        const block = document.querySelector(`[data-reveal-for="${index}"]`);
+        const button = document.querySelector(`[data-reveal-button="${index}"]`);
+        if (!block || !button) return;
+
+        if (show) {
+          const answer = ANSWER_KEY[index];
+          block.textContent = answer || "Answer key not added yet.";
+          block.hidden = false;
+          button.textContent = "Hide answer";
+          button.setAttribute("aria-expanded", "true");
+        } else {
+          block.hidden = true;
+          block.textContent = "";
+          button.textContent = "Reveal answer";
+          button.setAttribute("aria-expanded", "false");
+        }
+      }
+
+      revealButtons.forEach(button => {
+        button.addEventListener("click", () => {
+          const index = button.dataset.revealButton;
+          const block = document.querySelector(`[data-reveal-for="${index}"]`);
+          setRevealState(index, block ? block.hidden : true);
+          updateRevealAllLabel();
+        });
+      });
+
+      function updateRevealAllLabel() {
+        const allVisible = revealBlocks.length > 0 && revealBlocks.every(block => !block.hidden);
+        revealAllButton.textContent = allVisible ? "Hide all answers" : "Reveal all answers";
+        revealAllButton.setAttribute("aria-expanded", String(allVisible));
+      }
+
+      revealAllButton.addEventListener("click", () => {
+        const allVisible = revealBlocks.length > 0 && revealBlocks.every(block => !block.hidden);
+        const show = !allVisible;
+        revealButtons.forEach(button => setRevealState(button.dataset.revealButton, show));
+        updateRevealAllLabel();
+      });
+
+      inputs.forEach(input => input.addEventListener("input", saveAnswers));
+
+      clearButton.addEventListener("click", () => {
+        if (!inputs.some(input => input.value.trim())) return;
+        if (!window.confirm("Clear all your saved answers?")) return;
+        inputs.forEach(input => { input.value = ""; });
+        try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* Ignore storage errors. */ }
+        updateProgress();
+        saveStatus.textContent = "All answers cleared.";
+        inputs[0]?.focus();
+      });
+
+      restoreAnswers();
+      updateRevealAllLabel();
+    })();
+  </script>
+  <script src="../../js/components.js" type="module"></script>
+</body>
+
+</html>

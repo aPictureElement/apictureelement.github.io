@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destination</title>
+
+  <link rel="stylesheet" href="../../css/theme.css">
+  <link rel="stylesheet" href="../../css/components.css">
+
+  <style>
+    body {
+            margin: 0;
+
+            background:
+                var(--color-background);
+
+            color:
+                var(--color-text);
+        }
+
+    .page {
+      width: min(calc(100% - 40px), 1200px);
+      margin: 0 auto;
+      padding: 90px 0 60px;
+    }
+
+    .hero {
+      max-width: 1000px;
+      margin: 24px auto 50px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      margin: 0 0 14px;
+      color: var(--color-primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(3.2rem, 7vw, 6rem);
+      line-height: 0.9;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+    }
+
+    .hero p {
+      max-width: 650px;
+      margin: 24px auto 0;
+      color: var(--color-text-muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .grid-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .grid-settings {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin: 0 0 14px;
+      flex-wrap: wrap;
+    }
+    .grid-settings input {
+      width: 5.5rem;
+      padding: 8px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-surface);
+      color: var(--color-text);
+      font: inherit;
+    }
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      width: 100%;
+      container-type: inline-size;
+      --columns: 12;
+    }
+
+    .cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      font-size: calc(100cqw / var(--columns) * 0.52);
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .cell-number {
+      position: absolute;
+      top: 0;
+      left: 0;
+      margin: 0;
+      padding: 3%;
+      color: var(--color-text-muted);
+      font-size: calc(100cqw / var(--columns) * 0.19);
+      line-height: 1;
+      font-weight: 600;
+    }
+
+    .cell.punctuation {
+      background: var(--color-text);
+      color: var(--color-background);
+      font-size: calc(100cqw / var(--columns) * 0.58);
+      font-weight: 500;
+    }
+
+    .letter-input {
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      margin: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      text-align: center;
+      color: var(--color-text);
+      font-family: inherit;
+      font-size: calc(100cqw / var(--columns) * 0.52);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .letter-input:focus {
+      outline: 2px solid var(--color-focus);
+      outline-offset: -2px;
+    }
+
+    /* Permanent clue letters, visually distinct from editable answers. */
+    .special-letter {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      color: var(--color-info);
+      font: inherit;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+.hollowdale-section {
+      margin-top: 48px;
+      text-align: center;
+    }
+
+    .hollowdale-section h2 {
+      margin: 0 0 20px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .hollowdale-image {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    /* =========================
+       INSTRUCTIONS
+    ========================= */
+
+    /* Shared styling for all three fixed vertical edge tabs. */
+    .instructions-toggle,
+    .side-action-toggle {
+      --tab-side-padding: 9px;
+      position: fixed;
+      left: 0;
+      z-index: 10001;
+      transform: translateY(-50%);
+      padding: 14px var(--tab-side-padding);
+      border: none;
+      border-radius: 0 8px 8px 0;
+      background: var(--color-primary);
+      color: var(--color-primary-text);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      writing-mode: vertical-rl;
+      box-shadow: 0 4px 14px var(--color-shadow);
+      transition:
+        padding-right 180ms ease,
+        background-color 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    /* Expand inward while keeping the left edge flush with the viewport. */
+    .instructions-toggle:hover,
+    .instructions-toggle:focus-visible,
+    .side-action-toggle:hover,
+    .side-action-toggle:focus-visible {
+      padding-right: calc(var(--tab-side-padding) + 7px);
+      background: var(--color-primary-hover);
+      box-shadow:
+        0 8px 22px var(--color-shadow-strong),
+        0 0 0 2px var(--color-accent);
+    }
+
+    .instructions-toggle:focus-visible,
+    .side-action-toggle:focus-visible {
+      outline: 2px solid var(--color-focus);
+      outline-offset: 3px;
+    }
+
+    .instructions-toggle { top: 50%; }
+    .side-action-map { top: calc(50% - 145px); }
+    .side-action-sentence { top: calc(50% + 145px); }
+
+    .sentence-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10002;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .sentence-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .sentence-dialog {
+      position: relative;
+      width: min(900px, calc(100vw - 48px));
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      padding: clamp(28px, 5vw, 56px);
+      box-sizing: border-box;
+      border-radius: 18px;
+      background: var(--color-surface);
+      color: var(--color-text);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+    .sentence-dialog h2 {
+      margin: 0 48px 24px 0;
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      line-height: 1.1;
+    }
+    .sentence-live-display {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 0;
+      container-type: inline-size;
+      --columns: 12;
+      margin: 0;
+    }
+    .live-sentence-cell {
+      min-width: 0;
+      min-height: 0;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      border-bottom: 1px solid var(--color-border);
+      font-size: calc(100cqw / var(--columns) * 0.52);
+      line-height: 1.2;
+    }
+    .live-letter-input {
+      width: 100%;
+      min-width: 0;
+      padding: 5px 0;
+      border: 1px dashed var(--color-border);
+      border-radius: 5px;
+      background: var(--color-background);
+      color: var(--color-text);
+      text-align: center;
+      text-transform: uppercase;
+      font: inherit;
+    }
+.live-letter-input.empty { color: var(--color-text-muted); }
+    .live-sentence-cell.punctuation {
+      font-weight: 700;
+      border-bottom-color: transparent;
+    }
+    .sentence-dialog-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--color-hover);
+      color: var(--color-text);
+      font-size: 1.8rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .sentence-dialog .sentence-placeholder {
+      display: inline-block;
+      min-width: 0.8em;
+      text-align: center;
+      color: var(--color-text-muted);
+      background: var(--color-background);
+      border: 1px dashed var(--color-border);
+      border-radius: 4px;
+      padding: 0 0.08em;
+    }
+
+    .instructions-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      padding: 30px;
+      background: rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .instructions-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .instructions-panel {
+      position: relative;
+      width: min(620px, calc(100vw - 60px));
+      max-height: calc(100vh - 60px);
+      overflow-y: auto;
+
+      padding: 38px 40px;
+      border-radius: 14px;
+
+      background: var(--color-surface);
+      color: var(--color-text);
+
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .instructions-panel h2 {
+      margin: 0 50px 28px 0;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .instructions-panel h3 {
+      margin: 26px 0 9px;
+      font-size: 1.15rem;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    .instructions-panel p {
+      margin: 0 0 12px;
+      color: var(--color-text-muted);
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+
+    .instructions-panel strong {
+      color: var(--color-text);
+    }
+
+    .instructions-close {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+
+      width: 42px;
+      height: 42px;
+
+      border: none;
+      border-radius: 50%;
+
+      background: transparent;
+      color: var(--color-text-muted);
+
+      font-size: 1.8rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .instructions-close:hover {
+      background: var(--color-hover);
+      color: var(--color-text);
+    }
+
+    .instructions-summary {
+      margin-top: 28px !important;
+      padding-top: 20px;
+      border-top: 1px solid var(--color-border);
+      color: var(--color-text) !important;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .page {
+        width: min(calc(100% - 24px), 1200px);
+        padding: 75px 0 20px;
+      }
+
+      .hero { margin-bottom: 32px; }
+      .hero h1 { font-size: clamp(2.8rem, 14vw, 4rem); }
+      .hero p { font-size: 0.95rem; }
+
+      .letter-grid { min-width: 0; }
+
+      .cell-number {
+        top: 0;
+        left: 0;
+        margin: 0;
+        padding: 5px;
+        font-size: calc(100cqw / var(--columns) * 0.19);
+      }
+
+
+      .instructions-toggle,
+      .side-action-toggle {
+        --tab-side-padding: 8px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        font-size: 0.72rem;
+      }
+      .side-action-map { top: calc(50% - 125px); }
+      .side-action-sentence { top: calc(50% + 125px); }
+
+      .instructions-overlay {
+        padding: 15px;
+      }
+
+      .instructions-panel {
+        width: calc(100vw - 30px);
+        max-height: calc(100vh - 30px);
+        padding: 30px 24px;
+      }
+    }
+  
+    .map-controls {
+      display: flex;
+      justify-content: center;
+      margin: 0 0 16px;
+    }
+
+    .map-toggle,
+    .instructions-version-toggle {
+      padding: 10px 16px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-surface);
+      color: var(--color-text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .map-toggle:hover,
+    .instructions-version-toggle:hover {
+      background: var(--color-hover);
+    }
+
+    .instructions-version-toggle {
+      margin: 0 0 20px;
+    }
+
+    .instructions-version[hidden] {
+      display: none;
+    }
+
+    .sentence-section {
+      margin: 40px 0 0;
+    }
+
+    .sentence-section h2 {
+      margin-bottom: 12px;
+    }
+
+    .sentence-display {
+      overflow-wrap: anywhere;
+      font-size: 1.15rem;
+      line-height: 1.8;
+      letter-spacing: 0.04em;
+    }
+
+    .sentence-placeholder {
+      color: var(--color-text-muted);
+      background: var(--color-surface);
+      border: 1px dashed var(--color-border);
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    /* HollowDale image lightbox */
+    .hollowdale-image { cursor: zoom-in; }
+    .hollowdale-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 10002;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      box-sizing: border-box;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .hollowdale-lightbox.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    .hollowdale-lightbox-image {
+      display: block;
+      max-width: 95vw;
+      max-height: 95vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    .hollowdale-lightbox-toggle {
+      position: absolute;
+      top: 20px;
+      left: 24px;
+      z-index: 1;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.55);
+      color: white;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hollowdale-lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 24px;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      font-size: 2rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+</style>
+</head>
+
+<body>
+
+  <button id="instructions-toggle" class="instructions-toggle"
+          type="button" aria-expanded="false" aria-controls="instructions-overlay">
+    Instructions
+  </button>
+  <button id="open-map-toggle" class="side-action-toggle side-action-map" type="button">Open map</button>
+  <button id="open-sentence-toggle" class="side-action-toggle side-action-sentence" type="button"
+          aria-expanded="false" aria-controls="sentence-overlay">Live sentence</button>
+
+  <div id="instructions-overlay" class="instructions-overlay" aria-hidden="true">
+    <section class="instructions-panel" role="dialog" aria-modal="true"
+             aria-labelledby="instructions-title">
+
+      <button id="instructions-close" class="instructions-close"
+              type="button" aria-label="Close instructions">×</button>
+
+      <h2 id="instructions-title">Hello, contestant</h2>
+
+      <button id="instructions-version-toggle" class="instructions-version-toggle" type="button" aria-pressed="false">Show simplified instructions</button>
+
+      <div id="rhythmic-instructions" class="instructions-version">
+        <p>You are one of the smart few who have been found worthy of being part of our final contest. One last challenge awaits you at HollowDale.</p>
+        <p>The directions are presented to you, though not in plain sight.<br>Use your wits and brain, and try to crack it with all your might.</p>
+        <p>Somewhere in HollowDale is your final destination<br>Your imagination will fail here, just find the information</p>
+        <p>Each cell has a number, barring the punctuation<br>Find the corresponding letter to find your destination</p>
+        <p>The letters are numbered from 1 to four hundred and two<br>With all the A's numbered first, then B's, then the others follow through</p>
+        <p>Each letter is numbered either top to bottom or the other way around<br>Then hurry up to HollowDale, once all the letters are found</p>
+        <p>Reach the destination by following the directions in the map<br>Hope you understand all this, otherwise just do a recap</p>
+      </div>
+      <div id="straightforward-instructions" class="instructions-version" hidden>
+        <p>Your task is to discover the hidden directions that will lead you to your final destination in HollowDale. The map contains numbered letter cells and punctuation cells. A small number of letter cells are already filled in as fixed clues and cannot be edited; the remaining numbered cells are for you to solve. Each number corresponds to a letter in a sequence of 402 letters. To decode the message, number every occurrence of each letter in the sequence. Start with all occurrences of A, beginning at 1 and continuing consecutively (1, 2, 3, ...). Once all A's have been numbered, move on to B, then C, and continue alphabetically until Z, which must be numbered last. Each of the 26 letters occurs at least once, resulting in 402 numbered letters in total. You must also determine whether to number the occurrences of each letter from top to bottom or from bottom to top. Use the numbers in the map's cells to identify their corresponding letters and fill in the editable letter cells. The completed grid will reveal a set of directions. Follow these directions on the HollowDale map to discover your final destination.</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="site-menu"></div>
+
+  <main class="page">
+
+    <header class="hero">
+      <p class="eyebrow">Word Puzzle</p>
+      <h1>Destination</h1>
+      <p>
+        Each letter has been assigned a number based on its alphabetical
+        order of appearance. Can you make sense of the pattern?
+      </p>
+    </header>
+
+    <div class="grid-settings">
+      <label for="grid-columns">Columns</label>
+      <input id="grid-columns" type="number" min="10" max="20" value="12" step="1" inputmode="numeric">
+    </div>
+
+    <section class="grid-wrapper">
+      <div
+        class="letter-grid"
+        id="letter-grid"
+        aria-label="Numbered letter grid">
+      </div>
+    </section>
+
+
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="../../js/theme.js"></script>
+
+  <script type="module">
+    import "../../js/components.js";
+  </script>
+
+  <script>
+    /*
+     * Instructions panel
+     */
+
+    const instructionsToggle =
+      document.getElementById("instructions-toggle");
+
+    const instructionsOverlay =
+      document.getElementById("instructions-overlay");
+
+    const instructionsClose =
+      document.getElementById("instructions-close");
+
+    function openInstructions() {
+      instructionsOverlay.classList.add("open");
+      instructionsOverlay.setAttribute("aria-hidden", "false");
+      instructionsToggle.setAttribute("aria-expanded", "true");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeInstructions() {
+      instructionsOverlay.classList.remove("open");
+      instructionsOverlay.setAttribute("aria-hidden", "true");
+      instructionsToggle.setAttribute("aria-expanded", "false");
+      document.body.style.overflow = "";
+    }
+
+    instructionsToggle.addEventListener("click", () => {
+      if (instructionsOverlay.classList.contains("open")) {
+        closeInstructions();
+      } else {
+        openInstructions();
+      }
+    });
+
+    instructionsClose.addEventListener("click", closeInstructions);
+
+    instructionsOverlay.addEventListener("click", (event) => {
+      if (event.target === instructionsOverlay) {
+        closeInstructions();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        instructionsOverlay.classList.contains("open")
+      ) {
+        closeInstructions();
+      }
+    });
+/*
+     * Precomputed cell data.
+     *
+     * Each number represents a letter cell.
+     * null represents a punctuation cell.
+     *
+     * Most answer letters are not stored; only the permanent clue letters
+     * below are included.
+     */
+    // Punctuation marks, in the same order as the null entries in cellData.
+    const punctuationData = [",", ",", ".", ",", "'", "!", "!", ",", ",", ".", ".", "'", ".", "."];
+
+    // Permanent clue letters, keyed by 1-based cell position.
+    const fixedLetters = new Map([
+      [14, "H"],
+      [22, "O"],
+      [29, "L"],
+      [71, "L"],
+      [73, "O"],
+      [90, "W"],
+      [185, "D"],
+      [198, "A"],
+      [224, "L"],
+      [244, "E"]
+    ]);
+
+    const cellData = [
+      374,
+      276,
+      248,
+      209,
+      281,
+      62,
+      1,
+      31,
+      128,
+      153,
+      210,
+      116,
+      320,
+      129,
+      63,
+      191,
+      375,
+      211,
+      32,
+      321,
+      154,
+      249,
+      212,
+      null,
+      322,
+      376,
+      282,
+      213,
+      195,
+      64,
+      109,
+      323,
+      null,
+      324,
+      130,
+      65,
+      214,
+      325,
+      2,
+      193,
+      66,
+      326,
+      131,
+      67,
+      300,
+      68,
+      33,
+      250,
+      215,
+      42,
+      283,
+      155,
+      117,
+      132,
+      327,
+      3,
+      216,
+      43,
+      34,
+      251,
+      217,
+      328,
+      156,
+      218,
+      377,
+      69,
+      378,
+      219,
+      329,
+      157,
+      196,
+      399,
+      252,
+      379,
+      284,
+      70,
+      4,
+      35,
+      133,
+      330,
+      134,
+      71,
+      205,
+      5,
+      220,
+      301,
+      158,
+      253,
+      221,
+      395,
+      159,
+      331,
+      135,
+      6,
+      44,
+      254,
+      118,
+      302,
+      160,
+      332,
+      333,
+      161,
+      222,
+      119,
+      162,
+      223,
+      110,
+      285,
+      255,
+      224,
+      334,
+      256,
+      111,
+      163,
+      335,
+      null,
+      336,
+      136,
+      72,
+      45,
+      257,
+      120,
+      164,
+      303,
+      279,
+      380,
+      165,
+      337,
+      73,
+      74,
+      398,
+      280,
+      381,
+      166,
+      304,
+      167,
+      338,
+      75,
+      null,
+      24,
+      382,
+      339,
+      46,
+      258,
+      225,
+      null,
+      340,
+      76,
+      393,
+      77,
+      226,
+      341,
+      286,
+      400,
+      342,
+      259,
+      277,
+      78,
+      343,
+      344,
+      137,
+      79,
+      47,
+      260,
+      121,
+      null,
+      138,
+      80,
+      206,
+      168,
+      122,
+      139,
+      345,
+      25,
+      169,
+      346,
+      81,
+      null,
+      170,
+      227,
+      305,
+      347,
+      82,
+      7,
+      48,
+      null,
+      36,
+      261,
+      228,
+      348,
+      171,
+      229,
+      383,
+      83,
+      306,
+      349,
+      287,
+      8,
+      172,
+      123,
+      140,
+      350,
+      9,
+      351,
+      352,
+      141,
+      84,
+      173,
+      230,
+      353,
+      85,
+      288,
+      307,
+      86,
+      37,
+      354,
+      174,
+      262,
+      231,
+      null,
+      112,
+      263,
+      197,
+      198,
+      264,
+      396,
+      175,
+      232,
+      124,
+      355,
+      142,
+      87,
+      289,
+      265,
+      10,
+      49,
+      null,
+      278,
+      11,
+      308,
+      309,
+      356,
+      143,
+      88,
+      113,
+      266,
+      384,
+      233,
+      357,
+      12,
+      176,
+      234,
+      13,
+      235,
+      50,
+      358,
+      385,
+      290,
+      236,
+      291,
+      177,
+      125,
+      144,
+      359,
+      192,
+      386,
+      310,
+      360,
+      14,
+      114,
+      361,
+      89,
+      292,
+      362,
+      145,
+      90,
+      293,
+      267,
+      38,
+      194,
+      115,
+      268,
+      387,
+      237,
+      51,
+      15,
+      363,
+      178,
+      269,
+      238,
+      311,
+      16,
+      146,
+      91,
+      17,
+      52,
+      null,
+      401,
+      270,
+      388,
+      null,
+      199,
+      200,
+      312,
+      92,
+      93,
+      18,
+      239,
+      19,
+      26,
+      20,
+      240,
+      53,
+      271,
+      241,
+      94,
+      54,
+      313,
+      364,
+      294,
+      389,
+      39,
+      365,
+      390,
+      295,
+      95,
+      397,
+      179,
+      366,
+      147,
+      314,
+      96,
+      394,
+      97,
+      296,
+      21,
+      201,
+      40,
+      272,
+      207,
+      208,
+      98,
+      297,
+      41,
+      180,
+      22,
+      202,
+      181,
+      402,
+      99,
+      55,
+      27,
+      391,
+      182,
+      203,
+      56,
+      183,
+      242,
+      126,
+      315,
+      273,
+      243,
+      28,
+      274,
+      367,
+      148,
+      316,
+      184,
+      57,
+      100,
+      317,
+      null,
+      368,
+      149,
+      101,
+      58,
+      102,
+      318,
+      369,
+      185,
+      244,
+      23,
+      370,
+      186,
+      275,
+      245,
+      187,
+      319,
+      371,
+      150,
+      103,
+      372,
+      298,
+      104,
+      105,
+      29,
+      106,
+      151,
+      188,
+      246,
+      59,
+      373,
+      152,
+      107,
+      299,
+      108,
+      60,
+      30,
+      392,
+      189,
+      204,
+      61,
+      190,
+      247,
+      127,
+      null
+    ];
+const grid =
+      document.getElementById("letter-grid");
+
+
+    /*
+     * Create the cells.
+     *
+     * A number means the cell is an editable letter cell.
+     * null means the cell is punctuation.
+     *
+     * There is no correct-letter variable anywhere in this
+     * puzzle code.
+     */
+    let punctuationIndex = 0;
+
+    cellData.forEach((value, index) => {
+
+      const cell =
+        document.createElement("div");
+
+      cell.className = "cell";
+      cell.dataset.cellIndex = String(index);
+
+
+      if (value !== null) {
+
+        cell.classList.add("letter");
+
+
+        /*
+         * Number in the top-left corner.
+         */
+        const numberBox =
+          document.createElement("div");
+
+        numberBox.className =
+          "cell-number";
+
+        numberBox.textContent =
+          value;
+
+        cell.appendChild(numberBox);
+
+
+        const fixedLetter = fixedLetters.get(index + 1);
+
+        if (fixedLetter !== undefined) {
+          const specialLetter = document.createElement("span");
+          specialLetter.className = "special-letter";
+          specialLetter.textContent = fixedLetter;
+          cell.appendChild(specialLetter);
+        } else {
+          const letterInput = document.createElement("input");
+          letterInput.className = "letter-input";
+          letterInput.type = "text";
+          letterInput.maxLength = 1;
+          letterInput.autocomplete = "off";
+          letterInput.spellcheck = false;
+          letterInput.inputMode = "text";
+
+          letterInput.addEventListener("input", () => {
+            letterInput.value = letterInput.value
+              .replace(/[^a-zA-Z]/g, "")
+              .toUpperCase();
+          });
+
+          cell.appendChild(letterInput);
+        }
+      }
+      else {
+        cell.classList.add("punctuation");
+
+        const punctuation = document.createElement("span");
+        punctuation.className = "cell-punctuation";
+        punctuation.textContent = punctuationData[punctuationIndex] ?? "";
+        punctuationIndex++;
+        cell.appendChild(punctuation);
+      }
+
+
+      grid.appendChild(cell);
+
+    });
+</script>
+
+
+
+  <div id="sentence-overlay" class="sentence-overlay" aria-hidden="true">
+    <section class="sentence-dialog" role="dialog" aria-modal="true" aria-labelledby="sentence-dialog-title">
+      <button id="sentence-dialog-close" class="sentence-dialog-close" type="button" aria-label="Close live sentence">×</button>
+      <h2 id="sentence-dialog-title">Live sentence</h2>
+      <div id="sentence-live-display" class="sentence-live-display" aria-live="polite"></div>
+      <p class="sentence-note">Enter letters in the numbered cells. Punctuation is already provided.</p>
+    </section>
+  </div>
+
+  <div id="hollowdale-lightbox" class="hollowdale-lightbox" aria-hidden="true">
+    <button id="map-toggle-lightbox" class="hollowdale-lightbox-toggle" type="button" aria-pressed="false">Hide grids</button>
+    <button id="hollowdale-close" class="hollowdale-lightbox-close" type="button" aria-label="Close HollowDale map">×</button>
+    <img src="hollowdale-grided.webp" alt="HollowDale map with grid" class="hollowdale-lightbox-image">
+  </div>
+
+
+  <script>
+    (function () {
+      const image = document.querySelector('.hollowdale-image');
+      const lightbox = document.getElementById('hollowdale-lightbox');
+      const closeButton = document.getElementById('hollowdale-close');
+      const lightboxImage = lightbox ? lightbox.querySelector('.hollowdale-lightbox-image') : null;
+      const mapToggle = document.getElementById('map-toggle');
+      const lightboxMapToggle = document.getElementById('map-toggle-lightbox');
+      const sentenceDisplay = document.getElementById('sentence-display');
+      const sentenceLiveDisplay = document.getElementById('sentence-live-display');
+      const sentenceOverlay = document.getElementById('sentence-overlay');
+      const openSentenceButton = document.getElementById('open-sentence-toggle');
+      const closeSentenceButton = document.getElementById('sentence-dialog-close');
+      const openMapButton = document.getElementById('open-map-toggle');
+      const instructionsVersionToggle = document.getElementById('instructions-version-toggle');
+      const rhythmicInstructions = document.getElementById('rhythmic-instructions');
+      const straightforwardInstructions = document.getElementById('straightforward-instructions');
+      let showingGrid = true;
+      let showingRhythmic = true;
+
+      // The map is now opened from the side button, so a separate inline map image is optional.
+      if (!lightbox || !closeButton) return;
+
+      if (lightboxImage) {
+        function toggleMapVersion() {
+          showingGrid = !showingGrid;
+          const filename = showingGrid ? 'hollowdale-grided.webp' : 'hollowdale-ungrided.webp';
+          const description = showingGrid ? 'HollowDale map with grid' : 'HollowDale map';
+          const label = showingGrid ? 'Hide grids' : 'Show grids';
+          if (image) { image.src = filename; image.alt = description; }
+          lightboxImage.src = filename;
+          lightboxImage.alt = description;
+          [mapToggle, lightboxMapToggle].forEach(button => {
+            if (!button) return;
+            button.textContent = label;
+            button.setAttribute('aria-pressed', String(!showingGrid));
+          });
+        }
+        [mapToggle, lightboxMapToggle].forEach(button => {
+          if (button) button.addEventListener('click', toggleMapVersion);
+        });
+      }
+
+      const columnsInput = document.getElementById('grid-columns');
+      const gridElement = document.getElementById('letter-grid');
+      const sentenceCells = Array.from(document.querySelectorAll('#letter-grid .cell'));
+
+      function getColumns() {
+        const requested = Number.parseInt(columnsInput && columnsInput.value, 10);
+        return Math.max(10, Math.min(20, Number.isFinite(requested) ? requested : 12));
+      }
+
+      function applyColumns() {
+        const columns = getColumns();
+        if (columnsInput) columnsInput.value = String(columns);
+        if (gridElement) {
+          gridElement.style.setProperty('--columns', columns);
+          gridElement.style.setProperty('grid-template-columns', `repeat(${columns}, minmax(0, 1fr))`, 'important');
+        }
+        if (sentenceLiveDisplay) {
+          sentenceLiveDisplay.style.setProperty('--columns', columns);
+          sentenceLiveDisplay.style.setProperty('grid-template-columns', `repeat(${columns}, minmax(0, 1fr))`, 'important');
+        }
+      }
+
+      function updateSentence() {
+        if (!sentenceLiveDisplay) return;
+        sentenceLiveDisplay.replaceChildren();
+        sentenceCells.forEach((cell, index) => {
+          const gridInput = cell.querySelector('.letter-input');
+          const fixed = cell.querySelector('.special-letter');
+          const punctuation = cell.querySelector('.cell-punctuation');
+          const item = document.createElement('div');
+          item.className = 'live-sentence-cell';
+
+          if (gridInput) {
+            const liveInput = document.createElement('input');
+            liveInput.type = 'text';
+            liveInput.maxLength = 1;
+            liveInput.autocomplete = 'off';
+            liveInput.spellcheck = false;
+            liveInput.className = 'live-letter-input';
+            liveInput.value = gridInput.value;
+            liveInput.placeholder = '_';
+            liveInput.setAttribute('aria-label', `Sentence letter ${index + 1}`);
+            if (!gridInput.value) liveInput.classList.add('empty');
+            liveInput.addEventListener('input', () => {
+              liveInput.value = liveInput.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1);
+              gridInput.value = liveInput.value;
+              updateSentence();
+            });
+            item.appendChild(liveInput);
+          } else if (fixed) {
+            item.classList.add('prefilled');
+            item.textContent = fixed.textContent;
+          } else if (punctuation) {
+            item.classList.add('punctuation');
+            item.textContent = punctuation.textContent;
+          }
+          sentenceLiveDisplay.appendChild(item);
+        });
+        if (sentenceDisplay) {
+          sentenceDisplay.replaceChildren();
+          sentenceCells.forEach(cell => {
+            const input = cell.querySelector('.letter-input');
+            const fixed = cell.querySelector('.special-letter');
+            const punctuation = cell.querySelector('.cell-punctuation');
+            if (input) sentenceDisplay.append(document.createTextNode(input.value || '□'));
+            else if (fixed) sentenceDisplay.append(document.createTextNode(fixed.textContent));
+            else if (punctuation) sentenceDisplay.append(document.createTextNode(punctuation.textContent));
+          });
+        }
+      }
+
+      document.querySelectorAll('#letter-grid .letter-input').forEach(input => {
+        input.addEventListener('input', () => {
+          input.value = input.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 1);
+          updateSentence();
+        });
+      });
+      if (columnsInput) columnsInput.addEventListener('change', applyColumns);
+      if (columnsInput) columnsInput.addEventListener('input', applyColumns);
+      applyColumns();
+      updateSentence();
+
+      if (instructionsVersionToggle && rhythmicInstructions && straightforwardInstructions) {
+        instructionsVersionToggle.addEventListener('click', function () {
+          showingRhythmic = !showingRhythmic;
+          rhythmicInstructions.hidden = !showingRhythmic;
+          straightforwardInstructions.hidden = showingRhythmic;
+          instructionsVersionToggle.textContent = showingRhythmic
+            ? 'Show simplified instructions'
+            : 'Hide simplified instructions';
+          instructionsVersionToggle.setAttribute('aria-pressed', String(!showingRhythmic));
+        });
+      }
+
+      if (openMapButton) {
+        openMapButton.addEventListener('click', function () {
+          lightbox.classList.add('open');
+          lightbox.setAttribute('aria-hidden', 'false');
+          document.body.style.overflow = 'hidden';
+        });
+      }
+
+      function openSentence() {
+        if (!sentenceOverlay) return;
+        sentenceOverlay.classList.add('open');
+        sentenceOverlay.setAttribute('aria-hidden', 'false');
+        if (openSentenceButton) openSentenceButton.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+      function closeSentence() {
+        if (!sentenceOverlay) return;
+        sentenceOverlay.classList.remove('open');
+        sentenceOverlay.setAttribute('aria-hidden', 'true');
+        if (openSentenceButton) openSentenceButton.setAttribute('aria-expanded', 'false');
+        if (!lightbox.classList.contains('open')) document.body.style.overflow = '';
+      }
+      if (openSentenceButton) openSentenceButton.addEventListener('click', openSentence);
+      if (closeSentenceButton) closeSentenceButton.addEventListener('click', closeSentence);
+      if (sentenceOverlay) {
+        sentenceOverlay.addEventListener('click', function (event) {
+          if (event.target === sentenceOverlay) closeSentence();
+        });
+      }
+
+      if (image) image.addEventListener('click', function () {
+        lightbox.classList.add('open');
+        lightbox.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      });
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+      }
+
+      closeButton.addEventListener('click', closeLightbox);
+
+      lightbox.addEventListener('click', function (event) {
+        if (event.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+          if (lightbox.classList.contains('open')) closeLightbox();
+          if (sentenceOverlay && sentenceOverlay.classList.contains('open')) closeSentence();
+        }
+      });
+    })();
+  </script>
+</body>
+
+</html>

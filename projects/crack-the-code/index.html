@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Crack the Code</title>
+    <!-- =========================================================
+         GOOGLE FONTS
+         ========================================================= -->
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Poppins:wght@600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Shared site theme and components -->
+    <link href="../../css/theme.css" rel="stylesheet" />
+    <link href="../../css/components.css" rel="stylesheet" />
+    <script src="../../js/theme.js"></script>
+    <style>
+        /* =========================================================
+           GLOBAL STYLES
+           ========================================================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+
+            font-family: "DM Sans", sans-serif;
+
+            background: var(--color-background);
+            color: var(--color-text);
+        }
+
+        button,
+        input,
+        select {
+            font-family: inherit;
+        }
+
+
+        /* =========================================================
+           FULL-SCREEN GAME
+           ========================================================= */
+
+        .game-container {
+            width: 100%;
+            min-height: 100vh;
+
+            padding: 80px 55px;
+        }
+
+        .game-layout {
+            width: 100%;
+            max-width: 1350px;
+
+            margin: 0 auto;
+
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr) 320px;
+
+            gap: 55px;
+        }
+
+        .main-game {
+            min-width: 0;
+        }
+
+
+        /* =========================================================
+           HEADER
+           ========================================================= */
+
+        .header {
+            text-align: center;
+
+            margin-bottom: 5px;
+        }
+
+        .header h1 {
+            margin: 0;
+
+            font-family: "Poppins", sans-serif;
+
+            font-size: clamp(34px,
+                    5vw,
+                    52px);
+
+            font-weight: 800;
+
+            letter-spacing: -1px;
+
+            color: var(--color-text);
+        }
+
+        .tagline {
+            margin-top: 5px;
+
+            font-size: 15px;
+            font-weight: 600;
+
+            letter-spacing: 1.5px;
+
+            color: var(--color-text-muted);
+        }
+
+
+        /* =========================================================
+           GAME ACTIONS
+           ========================================================= */
+
+        .game-actions {
+            margin-top: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .digit-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .digit-button {
+            min-width: 44px;
+            padding: 10px 14px;
+            border: 2px solid var(--color-text);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--color-text);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .digit-button:hover,
+        .digit-button.active {
+            background: var(--color-text);
+            color: white;
+        }
+
+        .digit-button:focus-visible {
+            outline: 3px solid var(--color-accent);
+            outline-offset: 3px;
+        }
+
+
+        /* =========================================================
+           INSTRUCTIONS
+           ========================================================= */
+
+        .instructions {
+            margin: 0 0 22px;
+            padding: 13px 16px;
+            background: var(--color-accent);
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           CLUE TABLE
+           ========================================================= */
+
+        .table-wrapper {
+            margin-top: 32px;
+
+            overflow-x: auto;
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 3px 12px rgba(23, 3, 65, 0.08);
+        }
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            background: white;
+        }
+
+        th {
+            padding: 15px 10px;
+
+            background: var(--color-text);
+            color: white;
+
+            font-size: 14px;
+            font-weight: 600;
+
+            text-align: center;
+        }
+
+        td {
+            padding: 15px 10px;
+
+            border-bottom:
+                1px solid var(--color-border);
+
+            text-align: center;
+
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: var(--color-hover);
+        }
+
+        td:first-child {
+            font-family: "Poppins", sans-serif;
+
+            font-size: 21px;
+            font-weight: 700;
+
+            letter-spacing: 5px;
+
+            color: var(--color-text);
+        }
+
+
+        /* =========================================================
+           GUESS SECTION
+           ========================================================= */
+
+        .guess-section {
+            margin-top: 0;
+            margin-bottom: 32px;
+            text-align: center;
+        }
+
+        .guess-section h2 {
+            margin: 0 0 14px;
+            font-family: "Poppins", sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+        }
+
+        .guess-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+        }
+
+        #guessInput {
+            width: 210px;
+            padding: 12px 15px;
+            border: 2px solid var(--color-text);
+            border-radius: 9px;
+            background: white;
+            color: var(--color-text);
+            font-family: "Poppins", sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 7px;
+            outline: none;
+        }
+
+        #guessInput::placeholder {
+            color: var(--color-text-muted);
+        }
+
+        #guessInput:focus {
+            box-shadow: 0 0 0 4px rgba(244, 196, 48, 0.5);
+        }
+
+        #message {
+            min-height: 30px;
+            margin-top: 12px;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+
+        /* =========================================================
+           BUTTONS
+           ========================================================= */
+
+        button {
+            padding: 12px 20px;
+
+            border: none;
+            border-radius: 9px;
+
+            font-size: 14px;
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition:
+                transform 0.15s ease,
+                box-shadow 0.15s ease,
+                opacity 0.15s ease;
+        }
+
+        button:hover {
+            transform:
+                translateY(-2px);
+        }
+
+        button:active {
+            transform:
+                translateY(0);
+        }
+
+        button:focus-visible {
+            outline:
+                3px solid var(--color-accent);
+
+            outline-offset: 3px;
+        }
+
+        .primary-button {
+            background: var(--color-text);
+            color: white;
+
+            box-shadow:
+                0 3px 8px var(--color-shadow);
+        }
+
+        .primary-button:hover {
+            box-shadow:
+                0 5px 12px rgba(23, 3, 65, 0.25);
+        }
+
+
+        /* =========================================================
+           RIGHT-SIDE HINT PANEL
+           ========================================================= */
+
+        .hint-panel {
+            padding-left: 64px;
+
+            border-left:
+                2px solid rgba(23, 3, 65, 0.15);
+        }
+
+        .hint-panel h2 {
+            margin:
+                5px 0 20px;
+
+            font-family:
+                "Poppins",
+                sans-serif;
+
+            font-size: 22px;
+            font-weight: 700;
+
+            text-align: center;
+        }
+
+        .hint-note {
+            margin: -10px auto 18px;
+            max-width: 300px;
+            color: var(--color-text-muted);
+            font-size: 13px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .hint-buttons {
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 12px;
+        }
+
+        .hint-button {
+            width: 100%;
+
+            padding: 13px 12px;
+
+            background: var(--color-accent);
+            color: var(--color-text);
+
+            box-shadow:
+                0 2px 6px var(--color-active);
+        }
+
+        .hint-button:hover {
+            box-shadow:
+                0 4px 10px var(--color-shadow);
+        }
+
+        .hint-button.used,
+        .hint-button.used:hover {
+            opacity: 0.55;
+            cursor: default;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .hint-button:disabled {
+            pointer-events: none;
+        }
+
+
+        /* =========================================================
+           REVEALED HINTS
+           ========================================================= */
+
+        .revealed-hints {
+            margin-top: 35px;
+
+            padding-top: 25px;
+            text-align: center;
+
+            border-top:
+                1px solid rgba(23, 3, 65, 0.15);
+        }
+
+        .revealed-hints h3 {
+            margin:
+                0 0 15px;
+
+            font-family:
+                "Poppins",
+                sans-serif;
+
+            font-size: 17px;
+        }
+
+        #hintList {
+            margin: 0;
+            text-align: left;
+
+            padding-left: 20px;
+        }
+
+        #hintList li {
+            margin-bottom: 12px;
+            padding: 9px 11px;
+            border-radius: 7px;
+            background: var(--color-accent-light);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .no-hints {
+            margin: 0;
+
+            color: var(--color-text-muted);
+
+            font-size: 14px;
+            font-style: italic;
+
+            line-height: 1.5;
+        }
+
+
+        /* =========================================================
+           GAME STATISTICS
+           ========================================================= */
+
+        .stats {
+            margin-top: 20px;
+
+            display: flex;
+            justify-content: center;
+
+            gap: 45px;
+
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .stats span {
+            display: inline-block;
+
+            min-width: 25px;
+
+            color: var(--color-text);
+
+            font-family:
+                "Poppins",
+                sans-serif;
+
+            font-size: 18px;
+        }
+
+
+        /* =========================================================
+           NEW GAME
+           ========================================================= */
+
+        .new-game {
+            margin-top: 25px;
+
+            text-align: center;
+        }
+
+        .new-game button {
+            min-width: 150px;
+        }
+
+
+        /* =========================================================
+           SUCCESS SPECTACLE
+           ========================================================= */
+
+        .success-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 30px;
+            box-sizing: border-box;
+
+            background:
+                radial-gradient(circle at center,
+                    rgba(255, 255, 255, 0.97) 0%,
+                    rgba(243, 242, 251, 0.98) 45%,
+                    rgba(222, 222, 249, 0.99) 100%);
+
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+
+            transition:
+                opacity 0.35s ease,
+                visibility 0.35s ease;
+        }
+
+        .success-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        body.game-solved {
+            overflow: hidden;
+        }
+
+        .success-content {
+            position: relative;
+            z-index: 2;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            text-align: center;
+        }
+
+        .success-lock {
+            position: relative;
+
+            width: 64px;
+            height: 74px;
+
+            margin-bottom: 28px;
+
+            transform: scale(0.7);
+            opacity: 0;
+        }
+
+        .success-overlay.active .success-lock {
+            animation: lockAppear 0.5s 0.1s ease-out forwards;
+        }
+
+        .lock-shackle {
+            position: absolute;
+
+            left: 18px;
+            top: 0;
+
+            width: 28px;
+            height: 34px;
+
+            border: 6px solid var(--color-primary);
+            border-bottom: 0;
+            border-radius: 18px 18px 0 0;
+
+            box-sizing: border-box;
+        }
+
+        .lock-body {
+            position: absolute;
+
+            left: 7px;
+            bottom: 0;
+
+            width: 50px;
+            height: 43px;
+
+            border-radius: 8px;
+
+            background: var(--color-primary);
+            box-shadow:
+                0 8px 25px var(--color-shadow-strong);
+        }
+
+        .lock-keyhole {
+            position: absolute;
+
+            left: 21px;
+            top: 11px;
+
+            width: 8px;
+            height: 16px;
+
+            border-radius: 5px;
+
+            background: var(--color-light);
+        }
+
+        .lock-keyhole::after {
+            content: "";
+
+            position: absolute;
+
+            left: -4px;
+            top: 9px;
+
+            width: 16px;
+            height: 8px;
+
+            border-radius: 50%;
+
+            background: var(--color-light);
+        }
+
+        .success-label {
+            font-family: "Poppins", sans-serif;
+            font-size: clamp(38px, 7vw, 72px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -2px;
+
+            color: var(--color-primary);
+
+            opacity: 0;
+            transform: translateY(15px) scale(0.9);
+        }
+
+        .success-overlay.active .success-label {
+            animation: successTitle 0.7s 0.45s cubic-bezier(.2, .9, .25, 1.2) forwards;
+        }
+
+        .success-code {
+            display: flex;
+            justify-content: center;
+            gap: clamp(8px, 2vw, 16px);
+
+            margin-top: 22px;
+
+            min-height: 76px;
+
+            font-family: "Poppins", sans-serif;
+            font-size: clamp(42px, 8vw, 76px);
+            font-weight: 800;
+            line-height: 1;
+
+            letter-spacing: 3px;
+
+            color: var(--color-text);
+        }
+
+        .success-code-digit {
+            display: inline-block;
+
+            min-width: 0.65em;
+
+            opacity: 0;
+            transform: translateY(18px) scale(0.65);
+        }
+
+        .success-code-digit.revealed {
+            animation: digitReveal 0.45s cubic-bezier(.2, .9, .25, 1.25) forwards;
+        }
+
+        .success-message {
+            margin-top: 16px;
+
+            font-size: 19px;
+            font-weight: 600;
+
+            color: var(--color-text-muted);
+
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .success-overlay.active .success-message {
+            animation: fadeUp 0.5s 1.65s ease-out forwards;
+        }
+
+        .success-stats {
+            display: flex;
+            justify-content: center;
+            gap: 42px;
+
+            margin-top: 30px;
+            padding-top: 22px;
+
+            border-top: 1px solid var(--color-border-strong);
+
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .success-overlay.active .success-stats {
+            animation: fadeUp 0.5s 1.9s ease-out forwards;
+        }
+
+        .success-stats>div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 90px;
+        }
+
+        .success-stat-value {
+            font-family: "Poppins", sans-serif;
+            font-size: 25px;
+            font-weight: 800;
+            color: var(--color-primary);
+        }
+
+        .success-stat-label {
+            margin-top: 3px;
+
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+
+            color: var(--color-text-muted);
+        }
+
+        .success-play-again {
+            min-width: 160px;
+
+            margin-top: 32px;
+
+            background: var(--color-primary);
+            color: var(--color-primary-text);
+
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .success-overlay.active .success-play-again {
+            animation: fadeUp 0.5s 2.15s ease-out forwards;
+        }
+
+        .success-play-again:hover {
+            background: var(--color-primary-hover);
+            box-shadow:
+                0 7px 18px var(--color-shadow-strong);
+        }
+
+        .success-particles {
+            position: absolute;
+            inset: 0;
+
+            overflow: hidden;
+
+            pointer-events: none;
+        }
+
+        .success-particle {
+            position: absolute;
+
+            width: 7px;
+            height: 7px;
+
+            border-radius: 2px;
+
+            background: var(--color-primary);
+
+            opacity: 0;
+
+            animation:
+                particleBurst 1.5s cubic-bezier(.15, .75, .3, 1) forwards;
+        }
+
+        @keyframes lockAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.7) rotate(-8deg);
+            }
+
+            65% {
+                opacity: 1;
+                transform: scale(1.08) rotate(2deg);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        @keyframes successTitle {
+            0% {
+                opacity: 0;
+                transform: translateY(15px) scale(0.9);
+            }
+
+            70% {
+                opacity: 1;
+                transform: translateY(-2px) scale(1.03);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes digitReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.65);
+            }
+
+            65% {
+                opacity: 1;
+                transform: translateY(-4px) scale(1.08);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes particleBurst {
+            0% {
+                opacity: 0;
+                transform: translate(0, 0) rotate(0deg) scale(0.4);
+            }
+
+            12% {
+                opacity: 0.9;
+            }
+
+            100% {
+                opacity: 0;
+                transform:
+                    translate(var(--particle-x), var(--particle-y)) rotate(var(--particle-r)) scale(1);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .success-overlay,
+            .success-lock,
+            .success-label,
+            .success-code-digit,
+            .success-message,
+            .success-stats,
+            .success-play-again {
+                animation: none !important;
+                transition: none !important;
+            }
+
+            .success-overlay.active .success-lock,
+            .success-overlay.active .success-label,
+            .success-overlay.active .success-message,
+            .success-overlay.active .success-stats,
+            .success-overlay.active .success-play-again,
+            .success-code-digit.revealed {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+
+        /* =========================================================
+           TABLET / MOBILE
+           ========================================================= */
+
+        @media (max-width: 850px) {
+
+            .game-container {
+                padding:
+                    25px 18px;
+            }
+
+            .game-layout {
+                grid-template-columns:
+                    1fr;
+
+                gap: 40px;
+            }
+
+            .hint-panel {
+                padding:
+                    30px 0 0;
+
+                border-left: none;
+
+                border-top:
+                    2px solid rgba(23, 3, 65, 0.15);
+            }
+
+            .hint-buttons {
+                max-width: 420px;
+
+                margin:
+                    0 auto;
+            }
+
+            .revealed-hints {
+                max-width: 500px;
+
+                margin:
+                    35px auto 0;
+            }
+
+        }
+
+
+        /* =========================================================
+           SMALL MOBILE
+           ========================================================= */
+
+        @media (max-width: 550px) {
+
+            .success-overlay {
+                padding: 20px;
+            }
+
+            .success-lock {
+                margin-bottom: 22px;
+                transform: scale(0.85);
+            }
+
+            .success-stats {
+                gap: 24px;
+            }
+
+            .success-stat-value {
+                font-size: 22px;
+            }
+
+            .success-message {
+                font-size: 17px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .game-actions {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .digit-buttons {
+                gap: 6px;
+            }
+
+            th,
+            td {
+                padding:
+                    11px 6px;
+
+                font-size: 11px;
+            }
+
+            td:first-child {
+                font-size: 17px;
+
+                letter-spacing: 3px;
+            }
+
+            .guess-controls {
+                flex-direction: column;
+            }
+
+            #guessInput {
+                width: 190px;
+            }
+
+            .stats {
+                gap: 25px;
+            }
+
+        }
+    </style>
+    <style id="crack-the-code-final-overrides">
+        /* =========================================================
+   FINAL VISUAL OVERRIDES
+   ========================================================= */
+
+        /* Code length + New Game below the clue table 
+    .game-controls {
+    positioning is handled by the page layout
+    }*/
+
+        /* Clue rows are informational, not interactive */
+        .clue-table tr,
+        .clue-table tbody tr,
+        .clue-row {
+            cursor: default !important;
+            transition: none !important;
+        }
+
+        .clue-table tr:hover,
+        .clue-table tbody tr:hover,
+        .clue-row:hover {
+            background: inherit !important;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Instructions: no background */
+        .instructions,
+        .instruction-box,
+        .game-instructions {
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Shared site menu -->
+    <div id="site-menu"></div>
+    <!-- SUCCESS SPECTACLE -->
+    <div class="success-overlay" id="successOverlay" aria-hidden="true">
+        <div class="success-particles" id="successParticles"></div>
+
+        <div class="success-content">
+
+            <div class="success-lock" id="successLock" aria-hidden="true">
+                <div class="lock-shackle"></div>
+                <div class="lock-body">
+                    <div class="lock-keyhole"></div>
+                </div>
+            </div>
+
+            <div class="success-label">
+                CODE CRACKED
+            </div>
+
+            <div class="success-code" id="successCode"></div>
+
+            <div class="success-message">
+                You solved it!
+            </div>
+
+            <div class="success-stats">
+                <div>
+                    <span class="success-stat-value" id="successAttempts">0</span>
+                    <span class="success-stat-label">ATTEMPTS</span>
+                </div>
+
+                <div>
+                    <span class="success-stat-value" id="successHints">0</span>
+                    <span class="success-stat-label">HINTS USED</span>
+                </div>
+            </div>
+
+            <button class="success-play-again" id="successPlayAgain" type="button">
+                PLAY AGAIN
+            </button>
+
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="game-layout">
+            <!-- =====================================================
+             MAIN PUZZLE
+             ===================================================== -->
+            <main class="main-game">
+                <!-- =================================================
+                 HEADER
+                 ================================================= -->
+                <header class="header">
+                    <h1>
+                        CRACK THE CODE
+                    </h1>
+
+
+                </header>
+                <!-- =================================================
+                 GUESS SECTION
+                 ================================================= -->
+                <section class="guess-section">
+                    <h2>Guess the Secret Code</h2>
+                    <div class="guess-controls">
+                        <input autocomplete="off" id="guessInput" inputmode="numeric" placeholder="____" type="text" />
+                        <button class="primary-button" id="submitButton" type="button">
+                            SUBMIT GUESS
+                        </button>
+                    </div>
+                    <div class="stats">
+                        <div>Attempts: <span id="attemptCount">0</span></div>
+                        <div>Hints Used: <span id="hintCount">0</span></div>
+                    </div>
+                    <div id="message">abc</div>
+                </section>
+                <!-- =================================================
+                 CLUE TABLE
+                 ================================================= -->
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Guess / Clue</th>
+                                <th>Right Digit, Right Place</th>
+                                <th>Right Digit, Wrong Place</th>
+                                <th>Wrong Digit</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clueTable"></tbody>
+                    </table>
+                </div>
+                <!-- =================================================
+                 NEW GAME SECTION
+                 ================================================= -->
+                <div class="game-actions">
+                    <div aria-label="Number of digits" class="digit-buttons">
+                        <button class="digit-button" data-length="3" type="button">3</button>
+                        <button class="digit-button active" data-length="4" type="button">4</button>
+                        <button class="digit-button" data-length="5" type="button">5</button>
+                    </div>
+                    <button class="primary-button" id="newGameButton" type="button">
+                        NEW GAME
+                    </button>
+                </div>
+            </main>
+            <!-- =====================================================
+             HINT PANEL
+             ===================================================== -->
+            <aside class="hint-panel">
+                <div class="instructions" id="instructions">
+                    Guess the secret 4-digit code. Every incorrect guess becomes a clue.
+                </div>
+                <h2>
+                    Need Help?
+                </h2>
+                <p class="hint-note">
+                    Each hint can be used once per game.
+                    Used hints will be shown below.
+                </p>
+                <!-- HINT BUTTONS -->
+                <div class="hint-buttons">
+                    <button class="hint-button" id="digitSumButton">
+                        DIGIT SUM
+                    </button>
+                    <button class="hint-button" id="oddEvenButton">
+                        ODD / EVEN COUNT
+                    </button>
+                    <button class="hint-button" id="highestPositionButton">
+                        HIGHEST DIGIT POSITION
+                    </button>
+                    <button class="hint-button" id="adjacentHintButton">
+                        ADJACENT DIGIT HINT
+                    </button>
+                </div>
+                <!-- =================================================
+                 PERSISTENT HINT HISTORY
+                 ================================================= -->
+                <div class="revealed-hints">
+                    <h3>
+                        Hints Revealed
+                    </h3>
+                    <p class="no-hints" id="noHintsMessage">
+                        No hints revealed yet.
+                    </p>
+                    <ul id="hintList">
+                    </ul>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    
+
+  <!-- Shared footer: populated by components.js -->
+  <div id="site-footer"></div>
+    <script>
+
+
+        /* =========================================================
+           GAME SETTINGS
+           ========================================================= */
+
+
+        /* =========================================================
+           GAME STATE
+           ========================================================= */
+
+        // Current number of digits in the secret code
+        let codeLength = 4;
+
+        // Secret code for the current game
+        let secretCode = "";
+
+        // Number clues currently displayed
+        let clues = [];
+
+        // Game statistics
+        let attempts = 0;
+        let hintsUsed = 0;
+
+        // Hints that have already been used.
+        // Adjacent digit hint is intentionally excluded because
+        // it can be used repeatedly.
+        const usedHints = new Set();
+
+        // Success spectacle elements
+        const successOverlay =
+            document.getElementById("successOverlay");
+
+        const successCode =
+            document.getElementById("successCode");
+
+        const successAttempts =
+            document.getElementById("successAttempts");
+
+        const successHints =
+            document.getElementById("successHints");
+
+        const successParticles =
+            document.getElementById("successParticles");
+
+        const successPlayAgain =
+            document.getElementById("successPlayAgain");
+
+        // Whether the current game has ended
+        let gameOver = false;
+
+        document.getElementById(
+            "message"
+        ).textContent =
+
+            `Find the secret ${codeLength}-digit code. No digit appears more than once.`;
+
+
+
+        /* =========================================================
+           GENERATE A RANDOM CODE
+           ========================================================= */
+
+        function createCode(length) {
+
+
+            // Create an array containing digits 0 through 9
+            const digits =
+                "0123456789".split("");
+
+
+
+            /*
+                Shuffle the digits using the
+                Fisher-Yates shuffle algorithm.
+            */
+
+            for (
+                let i = digits.length - 1;
+                i > 0;
+                i--
+            ) {
+
+
+                const j =
+                    Math.floor(
+                        Math.random()
+                        * (i + 1)
+                    );
+
+
+                [
+                    digits[i],
+                    digits[j]
+                ] = [
+                        digits[j],
+                        digits[i]
+                    ];
+
+            }
+
+
+            /*
+                Select the required number of digits.
+    
+                Because the source array contains each
+                digit only once, the resulting code
+                cannot contain repeated digits.
+            */
+
+            return digits
+                .slice(0, length)
+                .join("");
+
+        }
+
+
+
+        /* =========================================================
+           CREATE THE STARTING CLUE
+           ========================================================= */
+
+        function createStartingClue() {
+
+            /*
+             * The starting clue must contain:
+             * 1 correct digit in the correct place
+             * 1 correct digit in the wrong place
+             * 2 digits that are not in the code
+             *
+             * Build it from the secret code so the condition
+             * is guaranteed.
+             */
+
+            const positions = [...Array(codeLength).keys()];
+
+            // Pick one digit that will be correct and in place.
+            const exactIndex =
+                positions[
+                Math.floor(Math.random() * positions.length)
+                ];
+
+            const exactDigit =
+                secretCode[exactIndex];
+
+            // Pick a different secret digit for the misplaced match.
+            const otherSecretIndices =
+                positions.filter(index => index !== exactIndex);
+
+            const misplacedSecretIndex =
+                otherSecretIndices[
+                Math.floor(Math.random() * otherSecretIndices.length)
+                ];
+
+            const misplacedDigit =
+                secretCode[misplacedSecretIndex];
+
+            // Find a position different from the misplaced digit's
+            // original position so it cannot accidentally be exact.
+            const availableGuessPositions =
+                positions.filter(
+                    index =>
+                        index !== exactIndex &&
+                        index !== misplacedSecretIndex
+                );
+
+            const misplacedGuessIndex =
+                availableGuessPositions[
+                Math.floor(
+                    Math.random() * availableGuessPositions.length
+                )
+                ];
+
+            // Choose digits that are not present in the secret code.
+            const absentDigits =
+                "0123456789"
+                    .split("")
+                    .filter(digit => !secretCode.includes(digit));
+
+            const absentDigitsSelected =
+                absentDigits
+                    .sort(() => Math.random() - 0.5)
+                    .slice(0, codeLength - 2);
+
+            // Fill the clue with the two absent digits first.
+            const clueDigits =
+                Array(codeLength).fill(null);
+
+            clueDigits[exactIndex] = exactDigit;
+            clueDigits[misplacedGuessIndex] = misplacedDigit;
+
+            const remainingPositions =
+                positions.filter(
+                    index => clueDigits[index] === null
+                );
+
+            remainingPositions.forEach(
+                (position, index) => {
+                    clueDigits[position] =
+                        absentDigitsSelected[index];
+                }
+            );
+            console.log(clueDigits);
+            console.log(absentDigits);
+            console.log(secretCode);
+
+            return {
+                clue: clueDigits.join(""),
+                digitAndPlace: 1,
+                onlyDigit: 1
+            };
+        }
+
+
+        /* =========================================================
+           DISPLAY NUMBER CLUES
+           ========================================================= */
+
+        function displayClues() {
+
+
+            const table =
+                document.getElementById(
+                    "clueTable"
+                );
+
+
+            // Clear the existing table
+            table.innerHTML = "";
+
+            if (clues.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td colspan="4" style="padding:24px 15px; color:var(--color-text-muted); font-weight:500; font-style:italic;">
+                        No clues yet. Make a guess to begin.
+                    </td>
+                `;
+                table.appendChild(row);
+                return;
+            }
+
+
+            // Display every clue
+            clues.forEach(
+                item => {
+
+
+                    const nothingCorrect =
+                        codeLength
+                        - item.digitAndPlace
+                        - item.onlyDigit;
+
+
+                    const row =
+                        document.createElement(
+                            "tr"
+                        );
+
+
+                    row.innerHTML = `
+
+                    <td>
+                        ${item.clue}
+                    </td>
+
+                    <td>
+                        ${item.digitAndPlace}
+                    </td>
+
+                    <td>
+                        ${item.onlyDigit}
+                    </td>
+
+                    <td>
+                        ${nothingCorrect}
+                    </td>
+
+                `;
+
+
+                    table.appendChild(
+                        row
+                    );
+
+                }
+            );
+
+        }
+
+
+
+        /* =========================================================
+           RECORD A USED HINT
+           ========================================================= */
+
+        function useHint(hintId) {
+
+            /*
+             * Every hint can be used only once per game.
+             */
+
+            if (usedHints.has(hintId)) {
+                return false;
+            }
+
+            usedHints.add(hintId);
+
+            hintsUsed++;
+
+            document.getElementById(
+                "hintCount"
+            ).textContent =
+                hintsUsed;
+
+            return true;
+        }
+
+
+
+        /* =========================================================
+           DISABLE A USED HINT BUTTON
+           ========================================================= */
+
+        function disableHintButton(buttonId) {
+
+            const button =
+                document.getElementById(buttonId);
+
+            if (!button) {
+                return;
+            }
+
+            button.disabled = true;
+            button.classList.add("used");
+            button.textContent += " ✓";
+        }
+
+
+        /* =========================================================
+           ADD A HINT TO THE PERSISTENT HINT LIST
+           ========================================================= */
+
+        function addHintToList(message) {
+
+
+            // Hide the "No hints" message
+            document.getElementById(
+                "noHintsMessage"
+            ).style.display =
+                "none";
+
+
+            // Create a new hint item
+            const hintItem =
+                document.createElement(
+                    "li"
+                );
+
+
+            hintItem.textContent =
+                message;
+
+
+            // Add the hint to the list
+            document.getElementById(
+                "hintList"
+            ).appendChild(
+                hintItem
+            );
+
+        }
+
+
+
+        /* =========================================================
+           REVEAL DIGIT SUM
+           ========================================================= */
+
+        function revealDigitSum() {
+
+
+            if (gameOver) {
+                return;
+            }
+
+
+            const sum =
+                [...secretCode].reduce(
+
+                    (total, digit) =>
+                        total
+                        + Number(digit),
+
+                    0
+
+                );
+
+
+            if (!useHint("digit-sum")) {
+                return;
+            }
+
+
+            addHintToList(
+                `Digit Sum: The sum of all digits is ${sum}.`
+            );
+
+            disableHintButton("digitSumButton");
+
+        }
+
+
+
+        /* =========================================================
+           REVEAL ODD / EVEN COUNT
+           ========================================================= */
+
+        function revealOddEvenCount() {
+
+
+            if (gameOver) {
+                return;
+            }
+
+
+            let evenCount = 0;
+
+            let oddCount = 0;
+
+
+            // Count odd and even digits
+            for (
+                const digit
+                of secretCode
+            ) {
+
+
+                if (
+                    Number(digit)
+                    % 2
+                    === 0
+                ) {
+
+                    evenCount++;
+
+                }
+
+                else {
+
+                    oddCount++;
+
+                }
+
+            }
+
+
+            if (!useHint("odd-even")) {
+                return;
+            }
+
+
+            addHintToList(
+                `Odd / Even Count: The code contains ${oddCount} odd digit(s) ` +
+                `and ${evenCount} even digit(s).`
+            );
+
+            disableHintButton("oddEvenButton");
+
+        }
+
+
+
+        /* =========================================================
+           REVEAL POSITION OF THE HIGHEST DIGIT
+           ========================================================= */
+
+        function revealHighestPosition() {
+
+
+            if (gameOver) {
+                return;
+            }
+
+
+            // Convert the code to an array of numbers
+            const digits =
+                [...secretCode].map(
+                    Number
+                );
+
+
+            // Find the highest digit
+            const highestDigit =
+                Math.max(
+                    ...digits
+                );
+
+
+            /*
+                Find the position of the highest digit.
+    
+                Array indexes start at 0, so add 1
+                to display positions starting at 1.
+            */
+
+            const position =
+                digits.indexOf(
+                    highestDigit
+                ) + 1;
+
+
+            if (!useHint("highest-position")) {
+                return;
+            }
+
+
+            addHintToList(
+                `Highest Digit Position: The highest digit is in position ${position}.`
+            );
+
+            disableHintButton("highestPositionButton");
+
+        }
+
+
+
+        /* =========================================================
+           REVEAL ADJACENT DIGIT SUM OR DIFFERENCE
+           ========================================================= */
+
+        function revealAdjacentHint() {
+
+
+            if (gameOver) {
+                return;
+            }
+
+
+            /*
+                Randomly select an adjacent pair.
+    
+                Example for a 4-digit code:
+    
+                Positions 1 & 2
+                Positions 2 & 3
+                Positions 3 & 4
+            */
+
+            const firstIndex =
+                Math.floor(
+
+                    Math.random()
+                    * (codeLength - 1)
+
+                );
+
+
+            const secondIndex =
+                firstIndex + 1;
+
+
+            const firstDigit =
+                Number(
+                    secretCode[firstIndex]
+                );
+
+
+            const secondDigit =
+                Number(
+                    secretCode[secondIndex]
+                );
+
+
+            /*
+                Randomly decide whether to reveal
+                the sum or absolute difference.
+            */
+
+            const revealSum =
+                Math.random()
+                < 0.5;
+
+
+            let message;
+
+
+            if (revealSum) {
+
+
+                const sum =
+                    firstDigit
+                    + secondDigit;
+
+
+                message =
+
+                    `The sum of the digits in positions ` +
+                    `${firstIndex + 1} and ${secondIndex + 1} ` +
+                    `is ${sum}.`;
+
+            }
+
+            else {
+
+
+                const difference =
+                    Math.abs(
+
+                        firstDigit
+                        - secondDigit
+
+                    );
+
+
+                message =
+
+                    `The difference between the digits in positions ` +
+                    `${firstIndex + 1} and ${secondIndex + 1} ` +
+                    `is ${difference}.`;
+
+            }
+
+
+            useHint("adjacent");
+
+
+            addHintToList(
+                `Adjacent Digit Hint: ${message}`
+            );
+
+            disableHintButton("adjacentHintButton");
+
+        }
+
+
+
+
+        /* =========================================================
+           SECRET CODE INPUT — DIGITS ONLY
+           ========================================================= */
+
+        const guessInput =
+            document.getElementById("guessInput");
+
+        if (guessInput) {
+            guessInput.addEventListener("input", () => {
+                guessInput.value =
+                    guessInput.value.replace(/\D/g, "");
+            });
+        }
+
+
+        /* =========================================================
+           SUCCESS SPECTACLE
+           ========================================================= */
+
+        function createSuccessParticles() {
+
+            successParticles.innerHTML = "";
+
+            const particleCount = 42;
+
+            for (
+                let i = 0;
+                i < particleCount;
+                i++
+            ) {
+
+                const particle =
+                    document.createElement("span");
+
+                particle.className =
+                    "success-particle";
+
+                const angle =
+                    Math.random() * Math.PI * 2;
+
+                const distance =
+                    130 + Math.random() * 330;
+
+                const x =
+                    Math.cos(angle) * distance;
+
+                const y =
+                    Math.sin(angle) * distance;
+
+                const rotation =
+                    (Math.random() * 720) - 360;
+
+                particle.style.left =
+                    `${50 + (Math.random() - 0.5) * 12}%`;
+
+                particle.style.top =
+                    `${48 + (Math.random() - 0.5) * 10}%`;
+
+                particle.style.setProperty(
+                    "--particle-x",
+                    `${x}px`
+                );
+
+                particle.style.setProperty(
+                    "--particle-y",
+                    `${y}px`
+                );
+
+                particle.style.setProperty(
+                    "--particle-r",
+                    `${rotation}deg`
+                );
+
+                particle.style.animationDelay =
+                    `${0.05 + Math.random() * 0.35}s`;
+
+                particle.style.width =
+                    `${4 + Math.random() * 5}px`;
+
+                particle.style.height =
+                    `${4 + Math.random() * 5}px`;
+
+                successParticles.appendChild(
+                    particle
+                );
+            }
+        }
+
+
+        function showSuccessSpectacle() {
+
+            successCode.innerHTML = "";
+
+            /*
+             * Create one animated element per digit.
+             */
+            [...secretCode].forEach(
+                (digit, index) => {
+
+                    const digitElement =
+                        document.createElement("span");
+
+                    digitElement.className =
+                        "success-code-digit";
+
+                    digitElement.textContent =
+                        digit;
+
+                    successCode.appendChild(
+                        digitElement
+                    );
+
+                    setTimeout(
+                        () => {
+                            digitElement.classList.add(
+                                "revealed"
+                            );
+                        },
+                        850 + (index * 180)
+                    );
+                }
+            );
+
+            successAttempts.textContent =
+                attempts;
+
+            successHints.textContent =
+                hintsUsed;
+
+            createSuccessParticles();
+
+            successOverlay.classList.add("active");
+            successOverlay.setAttribute(
+                "aria-hidden",
+                "false"
+            );
+
+            document.body.classList.add(
+                "game-solved"
+            );
+        }
+
+
+        function hideSuccessSpectacle() {
+
+            successOverlay.classList.remove("active");
+
+            successOverlay.setAttribute(
+                "aria-hidden",
+                "true"
+            );
+
+            document.body.classList.remove(
+                "game-solved"
+            );
+
+            successParticles.innerHTML = "";
+            successCode.innerHTML = "";
+        }
+
+
+        /* =========================================================
+           CHECK THE PLAYER'S GUESS
+           ========================================================= */
+
+        function submitGuess() {
+
+
+            if (gameOver) {
+                return;
+            }
+
+
+            const input =
+                document.getElementById(
+                    "guessInput"
+                );
+
+
+            const guess =
+                input.value.trim();
+
+
+            /*
+                Create a validation pattern based
+                on the current code length.
+    
+                n = 3  → exactly 3 digits
+                n = 4  → exactly 4 digits
+                n = 5  → exactly 5 digits
+            */
+
+            const guessPattern =
+                new RegExp(
+
+                    `^\\d{${codeLength}}$`
+
+                );
+
+
+            // Validate the number of digits
+            if (
+                !guessPattern.test(
+                    guess
+                )
+            ) {
+
+
+                document.getElementById(
+                    "message"
+                ).textContent =
+
+                    `Please enter exactly ${codeLength} digits.`;
+
+
+                return;
+
+            }
+
+
+            // Check for repeated digits
+            if (
+
+                new Set(guess).size
+                !== codeLength
+
+            ) {
+
+
+                document.getElementById(
+                    "message"
+                ).textContent =
+
+                    "Digits cannot repeat.";
+
+
+                return;
+
+            }
+
+
+            // Record the valid attempt
+            attempts++;
+
+
+            document.getElementById(
+                "attemptCount"
+            ).textContent =
+                attempts;
+
+
+            // Check whether the code is correct
+            if (
+                guess
+                ===
+                secretCode
+            ) {
+
+
+                document.getElementById(
+                    "message"
+                ).textContent =
+
+                    "CODE CRACKED!";
+
+
+                input.value = secretCode;
+                gameOver = true;
+
+                showSuccessSpectacle();
+
+                return;
+
+            }
+
+
+            // The incorrect guess becomes a clue.
+            let digitAndPlace = 0;
+            let correctDigits = 0;
+
+            for (
+                let i = 0;
+                i < codeLength;
+                i++
+            ) {
+
+                if (
+                    guess[i] === secretCode[i]
+                ) {
+                    digitAndPlace++;
+                }
+
+                if (
+                    secretCode.includes(guess[i])
+                ) {
+                    correctDigits++;
+                }
+
+            }
+
+            const onlyDigit =
+                correctDigits - digitAndPlace;
+
+            clues.push({
+                clue: guess,
+                digitAndPlace,
+                onlyDigit
+            });
+
+            displayClues();
+
+            document.getElementById(
+                "message"
+            ).textContent =
+
+                "Incorrect code. Your guess has been added as a clue.";
+
+
+            // Clear the guess input
+            input.value = "";
+
+
+            // Return focus to the input
+            input.focus();
+
+        }
+
+
+
+        /* =========================================================
+           START / RESET THE GAME
+           ========================================================= */
+
+        function startGame() {
+
+            hideSuccessSpectacle();
+
+
+            /*
+                Read the selected value of n.
+    
+                The player can choose:
+                3, 4, or 5 digits.
+            */
+
+            const activeDigitButton =
+                document.querySelector(".digit-button.active");
+
+            codeLength = Number(
+                activeDigitButton
+                    ? activeDigitButton.dataset.length
+                    : 4
+            );
+
+            // Generate a new secret code
+            secretCode =
+                createCode(
+                    codeLength
+                );
+
+
+            // Reset game state
+            clues = [];
+
+            attempts = 0;
+
+            hintsUsed = 0;
+            usedHints.clear();
+
+            document.querySelectorAll(".hint-button").forEach(button => {
+                button.disabled = false;
+                button.classList.remove("used");
+            });
+
+            document.getElementById("digitSumButton").textContent =
+                "DIGIT SUM";
+
+            document.getElementById("oddEvenButton").textContent =
+                "ODD / EVEN COUNT";
+
+            document.getElementById("highestPositionButton").textContent =
+                "HIGHEST DIGIT POSITION";
+
+            document.getElementById("adjacentHintButton").textContent =
+                "ADJACENT DIGIT HINT";
+
+            gameOver = false;
+
+            document.querySelectorAll(".digit-button").forEach(button => {
+                button.classList.toggle(
+                    "active",
+                    Number(button.dataset.length) === codeLength
+                );
+            });
+
+
+            // Update the game instructions
+            document.getElementById(
+                "instructions"
+            ).textContent =
+
+                `Find the secret ${codeLength}-digit code. ` +
+                `No digit appears more than once.`;
+
+
+            // Get the guess input
+            const guessInput =
+                document.getElementById(
+                    "guessInput"
+                );
+
+
+            /*
+                Limit the number of characters
+                the player can enter.
+            */
+
+            guessInput.maxLength =
+                codeLength;
+
+
+            /*
+                Display exactly n dashes.
+    
+                n = 3 → ___
+                n = 4 → ____
+                n = 5 → _____
+            */
+
+            guessInput.placeholder =
+                "_".repeat(
+                    codeLength
+                );
+
+
+            // Clear any previous guess
+            guessInput.value = "";
+
+
+            // Reset statistics
+            document.getElementById(
+                "attemptCount"
+            ).textContent =
+                0;
+
+
+            document.getElementById(
+                "hintCount"
+            ).textContent =
+                0;
+
+
+            // Clear game messages
+            document.getElementById(
+                "message"
+            ).textContent =
+                `Find the secret ${codeLength}-digit code. ` +
+                `No digit appears more than once.`;
+
+
+
+            /*
+                Clear the persistent hints from
+                the previous game.
+            */
+
+            document.getElementById(
+                "hintList"
+            ).innerHTML =
+                "";
+
+
+            // Show the empty-hints message
+            document.getElementById(
+                "noHintsMessage"
+            ).style.display =
+                "block";
+
+
+            /*
+             * Generate the single starting clue.
+             * This clue counts as one used hint.
+             */
+            clues.push(
+                createStartingClue()
+            );
+
+            hintsUsed = 1;
+
+            document.getElementById(
+                "hintCount"
+            ).textContent =
+                hintsUsed;
+
+
+            // Display the starting clue.
+            displayClues();
+
+        }
+
+
+
+        /* =========================================================
+           BUTTON EVENT LISTENERS
+           ========================================================= */
+
+        document.querySelectorAll(".digit-button").forEach(button => {
+            button.addEventListener("click", () => {
+                document.querySelectorAll(".digit-button").forEach(otherButton => {
+                    otherButton.classList.remove("active");
+                });
+
+                button.classList.add("active");
+                startGame();
+            });
+        });
+
+
+        document.getElementById(
+            "submitButton"
+        ).addEventListener(
+
+            "click",
+            submitGuess
+
+        );
+
+
+        document.getElementById(
+            "newGameButton"
+        ).addEventListener(
+
+            "click",
+            startGame
+
+        );
+
+
+        successPlayAgain.addEventListener(
+            "click",
+            startGame
+        );
+
+
+        document.getElementById(
+            "digitSumButton"
+        ).addEventListener(
+
+            "click",
+            revealDigitSum
+
+        );
+
+
+        document.getElementById(
+            "oddEvenButton"
+        ).addEventListener(
+
+            "click",
+            revealOddEvenCount
+
+        );
+
+
+        document.getElementById(
+            "highestPositionButton"
+        ).addEventListener(
+
+            "click",
+            revealHighestPosition
+
+        );
+
+
+        document.getElementById(
+            "adjacentHintButton"
+        ).addEventListener(
+
+            "click",
+            revealAdjacentHint
+
+        );
+
+
+
+        /* =========================================================
+           ALLOW ENTER KEY TO SUBMIT A GUESS
+           ========================================================= */
+
+        document.getElementById(
+            "guessInput"
+        ).addEventListener(
+
+            "keydown",
+
+            function (event) {
+
+
+                if (
+                    event.key
+                    ===
+                    "Enter"
+                ) {
+
+                    submitGuess();
+
+                }
+
+            }
+
+        );
+
+
+
+        /* =========================================================
+           START THE FIRST GAME
+           ========================================================= */
+
+        startGame();
+
+
+    </script>
+    <script src="../../js/components.js" type="module"></script>
+</body>
+
+</html>

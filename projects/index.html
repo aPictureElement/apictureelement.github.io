@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projects &amp; Puzzles</title>
+
+    <!-- Shared Theme -->
+    <link rel="stylesheet" href="../css/theme.css">
+
+    <!-- Shared Components -->
+    <link rel="stylesheet" href="../css/components.css">
+
+    <style>
+        /* =========================
+           PAGE
+        ========================= */
+        body {
+            margin: 0;
+            background: var(--color-background);
+            color: var(--color-text);
+            font-family: Arial, sans-serif;
+        }
+
+        .page {
+            width: min(calc(100% - 40px), 1100px);
+            margin: 0 auto;
+            padding: 100px 0 70px;
+        }
+
+        /* =========================
+           HERO
+        ========================= */
+        .hero {
+            max-width: 850px;
+            margin: 20px 0 70px;
+        }
+
+        .eyebrow {
+            margin: 0 0 18px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--color-primary);
+        }
+
+        .hero h1 {
+            margin: 0 0 24px;
+            font-size: clamp(3.2rem, 7vw, 6rem);
+            line-height: 0.9;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            color: var(--color-text);
+        }
+
+        .hero p:last-child {
+            max-width: 650px;
+            margin: 0;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: var(--color-text-muted);
+        }
+
+        /* =========================
+           SECTIONS
+        ========================= */
+        .section {
+            margin-bottom: 70px;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .section-number {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--color-primary);
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            line-height: 1;
+            letter-spacing: -0.03em;
+        }
+
+        /* =========================
+           CARD GRID & CARDS
+        ========================= */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .portfolio-card {
+            display: flex;
+            flex-direction: column;
+            min-height: 205px;
+            padding: 26px;
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            border-radius: 16px;
+            color: var(--color-text);
+            text-decoration: none;
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .portfolio-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--color-border-strong);
+            box-shadow: 0 12px 30px var(--color-shadow);
+        }
+
+        .portfolio-card:focus-visible {
+            outline: 3px solid var(--color-focus);
+            outline-offset: 3px;
+        }
+
+        .card-type {
+            margin-bottom: 30px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--color-primary);
+        }
+
+        .portfolio-card h3 {
+            margin: 0 0 12px;
+            font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+
+        .portfolio-card p {
+            margin: 0 0 24px;
+            font-size: 0.95rem;
+            line-height: 1.55;
+            color: var(--color-text-muted);
+        }
+
+        .card-link {
+            margin-top: auto;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--color-text);
+        }
+
+        .portfolio-card:hover .card-link {
+            color: var(--color-primary);
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+        @media (max-width: 900px) {
+            .card-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 700px) {
+            .page {
+                width: calc(100% - 30px);
+                padding-top: 80px;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                margin-bottom: 55px;
+            }
+
+            .portfolio-card {
+                min-height: 185px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .page {
+                width: calc(100% - 24px);
+            }
+
+            .hero h1 {
+                font-size: 3.5rem;
+            }
+
+            .portfolio-card {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Shared website navigation -->
+    <div id="site-menu"></div>
+
+    <main class="page">
+        <section class="hero" aria-labelledby="page-title">
+            <p class="eyebrow">Portfolio</p>
+            <h1 id="page-title">Projects &amp; Puzzles</h1>
+            <p>A collection of games, puzzles, and interactive experiments I've designed.</p>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="section" id="projects" aria-labelledby="projects-heading">
+            <div class="section-heading">
+                <span class="section-number">01</span>
+                <h2 id="projects-heading">Projects</h2>
+            </div>
+
+            <div class="card-grid">
+                <a href="/projects/crack-the-code/" class="portfolio-card">
+                    <span class="card-type">Interactive Game</span>
+                    <h3>Crack the Code</h3>
+                    <p>A deduction game where players use numerical clues to discover a secret code.</p>
+                    <span class="card-link">View project &rarr;</span>
+                </a>
+
+                <a href="/projects/prime-time/" class="portfolio-card">
+                    <span class="card-type">Board Game</span>
+                    <h3>Prime Time</h3>
+                    <p>A strategic number-theory card game built around prime factorisation and tactical play.</p>
+                    <span class="card-link">View project &rarr;</span>
+                </a>
+
+                <a href="/projects/quick-math/" class="portfolio-card">
+                    <span class="card-type">Interactive Game</span>
+                    <h3>Quick Maths</h3>
+                    <p>A fast-paced mental maths game with timed challenges and configurable question types.</p>
+                    <span class="card-link">Play Quick Maths &rarr;</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- PUZZLES -->
+        <section class="section" id="puzzles" aria-labelledby="puzzles-heading">
+            <div class="section-heading">
+                <span class="section-number">02</span>
+                <h2 id="puzzles-heading">Puzzles</h2>
+            </div>
+
+            <div class="card-grid">
+                <a href="/puzzles/instagram/" class="portfolio-card">
+                    <span class="card-type">Puzzle Collection</span>
+                    <h3>Instagram</h3>
+                    <p>A collection of visual, mathematical, and logic puzzles created for Instagram.</p>
+                    <span class="card-link">Explore puzzles &rarr;</span>
+                </a>
+
+                <a href="/puzzles/portmanteaux/" class="portfolio-card">
+                    <span class="card-type">Word Puzzles</span>
+                    <h3>Portmanteaux</h3>
+                    <p>Wordplay challenges built around combining words through shared letters.</p>
+                    <span class="card-link">Explore puzzles &rarr;</span>
+                </a>
+
+                <a href="/puzzles/world-cup/" class="portfolio-card">
+                    <span class="card-type">Logic Puzzle</span>
+                    <h3>The Forgotten World Cup</h3>
+                    <p>Reconstruct the group-stage points distributions of a mysterious 24-team World Cup.</p>
+                    <span class="card-link">Solve puzzle &rarr;</span>
+                </a>
+
+                <a href="/puzzles/destination/" class="portfolio-card">
+                    <span class="card-type">Codebreaking Puzzle</span>
+                    <h3>Destination</h3>
+                    <p>Decode a hidden set of directions and use them to find a final location in HollowDale.</p>
+                    <span class="card-link">Solve puzzle &rarr;</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Shared theme and navigation -->
+    <script src="../js/theme.js"></script>
+    <script type="module">
+        import "../js/components.js";
+    </script>
+</body>
+</html>

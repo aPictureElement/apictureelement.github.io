@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+
+
+<head>
+
+
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+
+    <title>Instagram Puzzles</title>
+
+
+
+    <!-- Shared Theme -->
+
+    <link href="../../css/theme.css" rel="stylesheet">
+
+
+
+    <!-- Shared Components -->
+
+    <link rel="stylesheet" href="../../css/components.css">
+
+    <script src="../../js/theme.js"></script>
+
+
+
+    <style>
+        /* =========================
+
+           PAGE
+
+        ========================= */
+
+
+
+        body {
+
+            margin: 0;
+
+            background: var(--color-background);
+
+            color: var(--color-text);
+
+            font-family: var(--font-sans)
+        }
+
+
+
+
+
+        .page {
+
+            max-width: 1200px;
+
+            margin: 0 auto;
+
+            padding: 110px 30px 60px;
+
+        }
+
+
+
+
+
+        /* =========================
+
+           HEADER
+
+        ========================= */
+
+
+
+        .page-header {
+
+            margin-bottom: 50px;
+
+        }
+
+
+
+
+
+        .page-header h1 {
+
+            margin: 0 0 18px;
+
+
+
+            font-size: clamp(3rem, 8vw, 6rem);
+
+            line-height: 0.95;
+
+            font-weight: 800;
+
+            letter-spacing: -0.04em;
+
+
+
+            color: var(--color-text);
+
+        }
+
+
+
+
+
+        .instagram-button {
+
+            display: inline-block;
+
+            margin-top: 16px;
+
+            padding: 10px 18px;
+
+
+
+            border-radius: 8px;
+
+            background: var(--color-primary);
+
+            color: var(--color-primary-text);
+
+
+
+            font-size: 0.95rem;
+
+            font-weight: 600;
+
+            text-decoration: none;
+
+
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+
+        }
+
+
+
+        .instagram-button:hover {
+
+            background: var(--color-primary-hover);
+
+            color: var(--color-primary-text);
+
+            transform: translateY(-2px);
+
+        }
+
+
+
+
+
+        /* =========================
+
+           PUZZLE GRID
+
+        ========================= */
+
+
+
+        .puzzle-grid {
+            column-count: 3;
+            column-gap: 4px;
+        }
+
+
+
+
+
+
+
+        .puzzle {
+            display: inline-block;
+            width: 100%;
+            margin: 0 0 0px;
+            overflow: hidden;
+            background: var(--color-surface);
+            border: 2px solid var(--color-border);
+            border-radius: 0px;
+            cursor: pointer;
+            break-inside: avoid;
+            vertical-align: top;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+
+
+
+
+        .puzzle:hover {
+
+            transform: translateY(-4px);
+
+
+
+            box-shadow:
+
+                0 10px 30px var(--color-shadow);
+
+        }
+
+
+
+
+
+        .puzzle img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+
+
+
+
+        /* =========================
+
+           EMPTY / ERROR STATES
+
+        ========================= */
+
+
+
+        .status {
+
+            padding: 40px 20px;
+
+
+
+            text-align: center;
+
+
+
+            color: var(--color-text-muted);
+
+        }
+
+
+
+
+
+        /* =========================
+
+           LIGHTBOX
+
+        ========================= */
+
+
+
+        .lightbox {
+
+            position: fixed;
+
+
+
+            inset: 0;
+
+
+
+            z-index: 10000;
+
+
+
+            display: none;
+
+
+
+            align-items: center;
+
+            justify-content: center;
+
+
+
+            padding: 30px;
+
+
+
+            background: rgba(0, 0, 0, 0.85);
+
+        }
+
+
+
+
+
+        .lightbox.open {
+
+            display: flex;
+
+        }
+
+
+
+
+
+        .lightbox img {
+
+            max-width: 90vw;
+
+            max-height: 90vh;
+
+
+
+            object-fit: contain;
+
+
+
+            border-radius: 8px;
+
+        }
+
+
+
+
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 52px;
+            height: 72px;
+            border: 0;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, .35);
+            color: white;
+            font-size: 2.5rem;
+            cursor: pointer;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(0, 0, 0, .6);
+        }
+
+        .lightbox-prev {
+            left: 20px;
+        }
+
+        .lightbox-next {
+            right: 20px;
+        }
+
+
+
+        .lightbox-close {
+
+            position: absolute;
+
+
+
+            top: 20px;
+
+            right: 25px;
+
+
+
+            width: 45px;
+
+            height: 45px;
+
+
+
+            border: none;
+
+
+
+            background: none;
+
+
+
+            color: white;
+
+
+
+            font-size: 2rem;
+
+
+
+            cursor: pointer;
+
+        }
+
+
+
+
+
+        /* =========================
+
+           RESPONSIVE
+
+        ========================= */
+
+
+
+        @media (max-width: 800px) {
+            .puzzle-grid {
+                column-count: 2;
+                column-gap: 16px;
+            }
+
+            .puzzle {
+                margin-bottom: 16px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page {
+                padding-bottom: 20px;
+            }
+        }
+
+
+        @media (max-width: 500px) {
+
+            .lightbox-nav {
+                width: 42px;
+                height: 58px;
+                font-size: 2rem;
+            }
+
+            .lightbox-prev {
+                left: 8px;
+            }
+
+            .lightbox-next {
+                right: 8px;
+            }
+
+
+
+            .page {
+
+                padding-left: 18px;
+
+                padding-right: 18px;
+
+            }
+
+
+
+
+
+            .puzzle-grid {
+                column-count: 1;
+                column-gap: 18px;
+            }
+
+            .puzzle {
+                margin-bottom: 18px;
+            }
+
+
+
+        }
+    </style>
+
+
+
+</head>
+
+
+
+
+
+<body>
+
+
+
+    <!-- =========================
+
+         SHARED MENU
+
+    ========================== -->
+
+
+
+    <div id="site-menu"></div>
+
+
+
+
+
+    <!-- =========================
+
+         PAGE
+
+    ========================== -->
+
+
+
+    <main class="page">
+
+
+
+        <header class="page-header">
+
+
+
+            <h1>
+
+                Insta Puzzles
+
+            </h1>
+
+
+
+            <p>
+
+                A collection of puzzles and visual challenges
+
+                I've created for Instagram.
+
+            </p>
+
+
+
+            <a class="instagram-button" href="https://www.instagram.com/pocket.puzzles/" target="_blank"
+                rel="noopener noreferrer">
+
+                @pocket.puzzles
+
+            </a>
+
+
+
+        </header>
+
+
+
+
+
+        <!-- Puzzle images will be inserted here -->
+
+
+
+        <section id="puzzle-grid" class="puzzle-grid"></section>
+
+
+
+
+
+        <!-- Loading / error message -->
+
+
+
+        <div id="status" class="status">
+
+            Loading puzzles...
+
+        </div>
+
+
+
+    </main>
+
+
+
+
+
+    <!-- =========================
+
+         LIGHTBOX
+
+    ========================== -->
+
+
+
+    <div id="lightbox" class="lightbox" aria-hidden="true">
+
+
+
+        <button id="lightbox-close" class="lightbox-close" aria-label="Close image">×</button>
+
+
+
+        <button id="lightbox-prev" class="lightbox-nav lightbox-prev" aria-label="Previous puzzle"
+            type="button">‹</button>
+
+
+
+        <img id="lightbox-image" src="" alt="Puzzle">
+
+
+
+        <button id="lightbox-next" class="lightbox-nav lightbox-next" aria-label="Next puzzle" type="button">›</button>
+
+
+
+    </div>
+
+    <!-- Shared footer: populated by components.js -->
+    <div id="site-footer"></div>
+
+
+
+
+
+    <!-- =========================
+
+         JAVASCRIPT
+
+    ========================== -->
+
+
+
+    <script type="module">
+
+
+
+        /*
+
+         * Load the shared menu.
+
+         */
+
+
+
+        import "../../js/components.js";
+
+
+
+
+
+        /*
+
+         * Elements
+
+         */
+
+
+
+        const grid =
+
+            document.getElementById(
+
+                "puzzle-grid"
+
+            );
+
+
+
+        const status =
+
+            document.getElementById(
+
+                "status"
+
+            );
+
+
+
+        const lightbox =
+
+            document.getElementById(
+
+                "lightbox"
+
+            );
+
+
+
+        const lightboxImage =
+
+            document.getElementById(
+
+                "lightbox-image"
+
+            );
+
+
+
+        const lightboxClose = document.getElementById("lightbox-close");
+
+        const lightboxPrev = document.getElementById("lightbox-prev");
+
+        const lightboxNext = document.getElementById("lightbox-next");
+
+        let puzzleImages = [];
+
+        let currentPuzzleIndex = 0;
+
+
+
+
+
+        /*
+
+         * Load the manifest
+
+         */
+
+
+
+        async function loadPuzzles() {
+
+
+
+            try {
+
+
+
+                const response =
+
+                    await fetch(
+
+                        "manifest.json"
+
+                    );
+
+
+
+
+
+                if (!response.ok) {
+
+
+
+                    throw new Error(
+
+                        `Could not load manifest.json (${response.status})`
+
+                    );
+
+
+
+                }
+
+
+
+
+
+                const images =
+
+                    await response.json();
+
+                puzzleImages = images;
+
+
+
+
+
+                /*
+
+                 * Make sure the manifest
+
+                 * contains an array.
+
+                 */
+
+
+
+                if (!Array.isArray(images)) {
+
+
+
+                    throw new Error(
+
+                        "manifest.json must contain an array."
+
+                    );
+
+
+
+                }
+
+
+
+
+
+                /*
+
+                 * Remove loading message.
+
+                 */
+
+
+
+                status.style.display =
+
+                    "none";
+
+
+
+
+
+                /*
+
+                 * Handle empty folder.
+
+                 */
+
+
+
+                if (images.length === 0) {
+
+
+
+                    status.textContent =
+
+                        "No puzzles found.";
+
+
+
+                    status.style.display =
+
+                        "block";
+
+
+
+                    return;
+
+
+
+                }
+
+
+
+
+
+                /*
+
+                 * Create a card for
+
+                 * every image.
+
+                 */
+
+
+
+                images.forEach(
+
+                    (filename, index) => {
+
+
+
+                        const puzzle =
+
+                            document.createElement(
+
+                                "article"
+
+                            );
+
+
+
+                        puzzle.className =
+
+                            "puzzle";
+
+
+
+
+
+                        const image =
+
+                            document.createElement(
+
+                                "img"
+
+                            );
+
+
+
+
+
+                        image.src =
+
+                            `images/${encodeURIComponent(filename)}`;
+
+
+
+
+
+                        image.alt =
+
+                            `Instagram puzzle ${index + 1}`;
+
+
+
+
+
+                        image.loading =
+
+                            "lazy";
+
+
+
+
+
+                        /*
+
+                         * Open lightbox
+
+                         * when clicked.
+
+                         */
+
+
+
+                        puzzle.addEventListener(
+
+                            "click",
+
+                            () => {
+
+
+
+                                openLightbox(index);
+
+
+
+                            }
+
+                        );
+
+
+
+
+
+                        puzzle.appendChild(
+
+                            image
+
+                        );
+
+
+
+                        grid.appendChild(
+
+                            puzzle
+
+                        );
+
+
+
+                    }
+
+                );
+
+
+
+
+
+            } catch (error) {
+
+
+
+                console.error(
+
+                    "Puzzle loading error:",
+
+                    error
+
+                );
+
+
+
+
+
+                status.textContent =
+
+                    "Unable to load puzzles.";
+
+
+
+
+
+                status.style.display =
+
+                    "block";
+
+
+
+            }
+
+
+
+        }
+
+
+
+
+
+        /*
+
+         * Open lightbox
+
+         */
+
+
+
+        function openLightbox(index) {
+
+            if (index < 0 || index >= puzzleImages.length) return;
+
+            currentPuzzleIndex = index;
+
+            const filename = puzzleImages[currentPuzzleIndex];
+
+            lightboxImage.src = `images/${encodeURIComponent(filename)}`;
+
+            lightboxImage.alt = `Instagram puzzle ${currentPuzzleIndex + 1}`;
+
+            lightbox.classList.add("open");
+
+            lightbox.setAttribute("aria-hidden", "false");
+
+            document.body.style.overflow = "hidden";
+
+        }
+
+
+
+        function showPreviousPuzzle() {
+
+            if (!puzzleImages.length) return;
+
+            openLightbox((currentPuzzleIndex - 1 + puzzleImages.length) % puzzleImages.length);
+
+        }
+
+
+
+        function showNextPuzzle() {
+
+            if (!puzzleImages.length) return;
+
+            openLightbox((currentPuzzleIndex + 1) % puzzleImages.length);
+
+        }
+
+
+
+        /*
+
+         * Close lightbox
+
+         */
+
+
+
+        function closeLightbox() {
+
+
+
+            lightbox.classList.remove(
+
+                "open"
+
+            );
+
+
+
+            lightbox.setAttribute(
+
+                "aria-hidden",
+
+                "true"
+
+            );
+
+
+
+            lightboxImage.src =
+
+                "";
+
+
+
+            document.body.style.overflow =
+
+                "";
+
+
+
+        }
+
+
+
+
+
+        /*
+
+         * Close button
+
+         */
+
+
+
+        lightboxClose.addEventListener("click", closeLightbox);
+
+        lightboxPrev.addEventListener("click", event => { event.stopPropagation(); showPreviousPuzzle(); });
+
+        lightboxNext.addEventListener("click", event => { event.stopPropagation(); showNextPuzzle(); });
+
+
+
+
+
+        /*
+
+         * Close when clicking
+
+         * outside the image.
+
+         */
+
+
+
+        lightbox.addEventListener(
+
+            "click",
+
+            (event) => {
+
+
+
+                if (
+
+                    event.target ===
+
+                    lightbox
+
+                ) {
+
+
+
+                    closeLightbox();
+
+
+
+                }
+
+
+
+            }
+
+        );
+
+
+
+
+
+        /*
+
+         * Close with Escape.
+
+         */
+
+
+
+        document.addEventListener(
+
+            "keydown",
+
+            (event) => {
+
+
+
+                if (event.key === "Escape") closeLightbox();
+
+                if (lightbox.classList.contains("open") && event.key === "ArrowLeft") showPreviousPuzzle();
+
+                if (lightbox.classList.contains("open") && event.key === "ArrowRight") showNextPuzzle();
+
+
+
+            }
+
+        );
+
+
+
+
+
+        /*
+
+         * Start loading puzzles.
+
+         */
+
+
+
+        loadPuzzles();
+
+
+
+    </script>
+
+
+
+</body>
+
+
+
+</html>
