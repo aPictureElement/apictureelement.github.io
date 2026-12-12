@@ -25,6 +25,11 @@
     #hero-maze-root {
       font-family: system-ui, sans-serif;
       width: 100%;
+      box-sizing: border-box;
+
+      /* The shared navigation header is fixed and does not take up
+         normal document space. Reserve its height above the maze. */
+      padding-top: var(--site-header-height, 60px);
 
       /* === DERIVED COLORS ========================================= */
       --color-page-bg: var(--color-dark);
@@ -37,8 +42,7 @@
       /* Accent colors */
       --color-start: var(--color-dark);
       --color-end: var(--color-dark);
-      --color-player: var(--color-light);
-      --color-player-border: var(--color-dark);
+      --color-player: #FF5A1F;
 
       /* Fog outer color = dark */
       --fog-dark: var(--color-dark);
@@ -47,7 +51,9 @@
     .hero-maze-wrapper {
       position: relative;
       width: 100%;
-      height: 100dvh;
+      /* Exclude the fixed 60px site header from the maze area. */
+      height: calc(100vh - var(--site-header-height, 60px));
+      height: calc(100dvh - var(--site-header-height, 60px));
       display: flex;
       align-items: center;
       justify-content: center;
@@ -155,7 +161,60 @@
     }
 
     .start-marker {
+      --start-marker-scale: 0.85;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      margin: 0;
+      padding: 2px 2px;
+      font-family: inherit;
+      line-height: 1;
       background: var(--color-start);
+    }
+
+    .start-marker:focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 4px;
+    }
+
+    .start-marker:disabled {
+      cursor: default;
+    }
+
+    .hero-maze-container:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: -3px;
+    }
+
+    /* Visually hidden status text remains available to assistive technology. */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Gently indicate that START is interactive until the game begins. */
+    .start-marker.pulse {
+      animation: start-marker-pulse 1.7s ease-in-out infinite;
+    }
+
+    @keyframes start-marker-pulse {
+      0%,
+      100% {
+        transform: scale(var(--start-marker-scale));
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+      }
+
+      50% {
+        transform: scale(calc(var(--start-marker-scale) + 0.06));
+        box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.18);
+      }
     }
 
     .end-marker {
@@ -168,6 +227,10 @@
       .end-marker {
         font-size: 14px;
         transform: scale(0.8);
+      }
+
+      .start-marker {
+        --start-marker-scale: 0.8;
       }
     }
 
@@ -184,18 +247,14 @@
       inset: 30%;
       border-radius: 999px;
       background: var(--color-player);
-      border: 10px solid transparent;
-      box-sizing: border-box;
+      box-shadow: 0 0 8px rgba(255, 90, 31, 0.5),
+                  0 0 16px rgba(255, 90, 31, 0.2);
     }
 
     .player-marker.active {
       opacity: 1;
       pointer-events: auto;
       cursor: grab;
-    }
-
-    .player-marker.active::before {
-      border-color: var(--color-player-border);;
     }
 
     .player-marker.active.dragging {
@@ -259,24 +318,52 @@
       z-index: 2;
     }
 
-    /* CTA under maze */
+    /* Contextual instruction at the bottom of the maze. */
     .hero-cta {
       position: absolute;
-      bottom: 12px;
+      /* Keep the instruction above the fixed desktop footer. JavaScript
+         measures the actual footer height once the shared component loads. */
+      bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
-      font-size: 14px;
+      max-width: calc(100% - 24px);
+      box-sizing: border-box;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.42);
       color: var(--color-light);
-      opacity: 1;
-      transition: opacity 0.3s ease;
+      font-size: clamp(12px, 2vw, 14px);
+      line-height: 1.35;
       text-align: center;
-      padding: 4px 8px;
-      z-index: 10
+      text-wrap: balance;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0.96;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      -webkit-backdrop-filter: blur(4px);
+      backdrop-filter: blur(4px);
     }
 
-    .hero-cta.visible {
-      opacity: 1;
-      pointer-events: auto;
+    .hero-cta.changing {
+      opacity: 0;
+      transform: translate(-50%, 4px);
+    }
+
+    /* The footer is hidden on small phones, so use the normal bottom gap. */
+    @media (max-width: 600px) {
+      .hero-cta {
+        bottom: 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .start-marker.pulse {
+        animation: none;
+      }
+
+      .hero-cta {
+        transition: none;
+      }
     }
 
     .hero-cta a {
@@ -310,7 +397,7 @@
 
     <div class="hero-maze-wrapper">
 
-      <div class="hero-maze-container">
+      <div class="hero-maze-container" tabindex="-1" role="group" aria-label="Interactive maze. Activate Start to begin.">
 
         <div class="maze-base"></div>
 
@@ -327,6 +414,9 @@
 
       </div>
 
+      <div id="maze-instructions" class="hero-cta" aria-live="polite" aria-atomic="true">Tap S to begin</div>
+      <div id="maze-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
     </div>
 
   </main>
@@ -339,21 +429,137 @@
       const root = document.getElementById('hero-maze-root');
       if (!root) return;
 
+      const wrapper = root.querySelector('.hero-maze-wrapper');
       const container = root.querySelector('.hero-maze-container');
       const gridEl = root.querySelector('.maze-grid');
       const fogEl = root.querySelector('.maze-fog');
       const titleEl = root.querySelector('.hero-title');
       const heroCta = root.querySelector('.hero-cta');
+      const mazeStatus = root.querySelector('#maze-status');
+      const footerRoot = document.getElementById('site-footer');
 
       const isMobile = () =>
         window.innerWidth < 640 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
+      let instructionTimer = null;
+      let footerMutationObserver = null;
+      let footerResizeObserver = null;
+
+      function getStartInstruction() {
+        return isMobile() ? 'Tap S to begin' : 'Click START to begin';
+      }
+
+      function getMoveInstruction() {
+        return isMobile()
+          ? 'Drag the dot to find the exit'
+          : 'Use arrow keys or WASD, or drag the dot to find the exit';
+      }
+
+      function setInstruction(message, animate = true) {
+        if (!heroCta || heroCta.textContent.trim() === message) return;
+
+        if (instructionTimer !== null) {
+          clearTimeout(instructionTimer);
+          instructionTimer = null;
+        }
+
+        if (!animate) {
+          heroCta.textContent = message;
+          heroCta.classList.remove('changing');
+          return;
+        }
+
+        heroCta.classList.add('changing');
+        instructionTimer = window.setTimeout(() => {
+          heroCta.textContent = message;
+          heroCta.classList.remove('changing');
+          instructionTimer = null;
+        }, 180);
+      }
+
+      function announceMazeStatus(message) {
+        if (!mazeStatus) return;
+
+        // Clearing first allows the same message to be announced more than once.
+        mazeStatus.textContent = '';
+        window.requestAnimationFrame(() => {
+          mazeStatus.textContent = message;
+        });
+      }
+
+      if (heroCta) {
+        setInstruction(getStartInstruction(), false);
+      }
+
+      // The desktop footer is fixed to the bottom of the viewport and has
+      // a higher stacking order than the maze. Move the instruction above
+      // its actual rendered top edge instead of letting the footer cover it.
+      function syncInstructionFooterClearance() {
+        if (!heroCta) return;
+
+        const footer = footerRoot?.querySelector('.site-footer');
+        if (!footer) {
+          // Safe fallback while the asynchronously loaded footer is pending.
+          heroCta.style.bottom = isMobile() ? '12px' : '76px';
+          return;
+        }
+
+        const footerRect = footer.getBoundingClientRect();
+        const footerStyle = window.getComputedStyle(footer);
+        const footerVisible =
+          footerStyle.display !== 'none' &&
+          footerStyle.visibility !== 'hidden' &&
+          footerRect.height > 0 &&
+          footerRect.top < window.innerHeight;
+
+        const footerOverlap = footerVisible
+          ? Math.max(0, window.innerHeight - footerRect.top)
+          : 0;
+
+        heroCta.style.bottom = `${footerOverlap + 12}px`;
+      }
+
+      function observeFooterForInstructionPlacement() {
+        if (!footerRoot) {
+          syncInstructionFooterClearance();
+          return;
+        }
+
+        const refreshFooterObservation = () => {
+          const footer = footerRoot.querySelector('.site-footer');
+
+          if (footer && 'ResizeObserver' in window) {
+            if (!footerResizeObserver) {
+              footerResizeObserver = new ResizeObserver(syncInstructionFooterClearance);
+            }
+            footerResizeObserver.disconnect();
+            footerResizeObserver.observe(footer);
+          }
+
+          syncInstructionFooterClearance();
+        };
+
+        footerMutationObserver = new MutationObserver(refreshFooterObservation);
+        footerMutationObserver.observe(footerRoot, {
+          childList: true,
+          subtree: true
+        });
+
+        refreshFooterObservation();
+      }
+
+      observeFooterForInstructionPlacement();
+      window.addEventListener('resize', syncInstructionFooterClearance);
+      window.addEventListener('orientationchange', syncInstructionFooterClearance);
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', syncInstructionFooterClearance);
+      }
+
       // ---------------------------------------------------------
       // MAZE SIZING
-      // 1. Read viewport dimensions.
-      // 2. Decide W × H from the viewport aspect ratio.
-      // 3. Calculate ONE square cell size that fits that maze.
-      // 4. Generate/render the maze.
+      // Use the actual inner dimensions of the hero wrapper rather
+      // than window.innerHeight. This avoids mismatches between the
+      // mobile browser viewport and the CSS 100dvh layout height.
       // ---------------------------------------------------------
 
       const BASE_CELLS = 11;
@@ -371,10 +577,24 @@
         return value % 2 === 0 ? value + 1 : value;
       }
 
+      function getAvailableMazeSpace() {
+        const rect = wrapper.getBoundingClientRect();
+        const style = window.getComputedStyle(wrapper);
+
+        const horizontalPadding =
+          parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const verticalPadding =
+          parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+
+        return {
+          width: Math.max(1, rect.width - horizontalPadding),
+          height: Math.max(1, rect.height - verticalPadding)
+        };
+      }
+
       function calculateMazeDimensions() {
-        const vw = Math.max(1, window.innerWidth);
-        const vh = Math.max(1, window.innerHeight);
-        const aspectRatio = vw / vh;
+        const available = getAvailableMazeSpace();
+        const aspectRatio = available.width / available.height;
 
         if (aspectRatio >= 1) {
           H = BASE_CELLS;
@@ -386,16 +606,14 @@
       }
 
       function calculateCellSize() {
-        const vw = Math.max(1, window.innerWidth);
-        const vh = Math.max(1, window.innerHeight);
-        const padding = window.innerWidth < 640 ? 4 : 8;
+        const available = getAvailableMazeSpace();
 
         cellSize = Math.max(
           1,
           Math.floor(
             Math.min(
-              (vw - padding) / W,
-              (vh - padding) / H
+              available.width / W,
+              available.height / H
             )
           )
         );
@@ -563,21 +781,47 @@
         return maze[y][x] === '#';
       }
 
-      function move(dx, dy) {
+      function getDirectionName(dx, dy) {
+        if (dx > 0) return 'right';
+        if (dx < 0) return 'left';
+        if (dy > 0) return 'down';
+        return 'up';
+      }
+
+      function move(dx, dy, followFog = false, announce = false) {
         if (gameCompleted) return;
 
         const nx = playerX + dx;
         const ny = playerY + dy;
+        const directionName = getDirectionName(dx, dy);
 
-        if (isWall(nx, ny)) return;
+        if (isWall(nx, ny)) {
+          if (announce) {
+            announceMazeStatus(`Wall. You cannot move ${directionName}.`);
+          }
+          return;
+        }
 
         playerX = nx;
         playerY = ny;
 
         positionPlayerMarker();
 
+        // Keyboard movement has no pointer position to track, so move the
+        // spotlight to the centre of the player marker after each valid step.
+        if (followFog) {
+          moveFogToPlayerMarker();
+        }
+
         if (nx === goalX() && ny === goalY()) {
           handleGoalReached();
+          return;
+        }
+
+        if (announce) {
+          announceMazeStatus(
+            `Moved ${directionName}. Row ${ny + 1}, column ${nx + 1}.`
+          );
         }
       }
 
@@ -586,12 +830,26 @@
         stopDragging();
         animateFogExpandToRevealMaze();
 
-        if (heroCta) heroCta.classList.add('visible');
+        setInstruction(
+          isMobile()
+            ? 'Maze solved! Tap S to play again.'
+            : 'Maze solved! Click START AGAIN to play again.'
+        );
 
         if (startMarker) {
           startMarker.textContent = isMobile() ? 'S' : 'START AGAIN';
-          startMarker.style.pointerEvents = 'auto';
+          startMarker.disabled = false;
+          startMarker.setAttribute('aria-label', 'Restart maze');
+          startMarker.classList.add('pulse');
+          startMarker.focus({ preventScroll: true });
         }
+
+        container.tabIndex = -1;
+        container.setAttribute(
+          'aria-label',
+          'Maze completed. Activate Start again to play another maze.'
+        );
+        announceMazeStatus('Maze solved. You reached the exit. Activate Start again to play another maze.');
       }
 
       function resetMaze() {
@@ -610,8 +868,15 @@
 
         if (startMarker) {
           startMarker.textContent = isMobile() ? 'S' : 'START';
-          startMarker.style.pointerEvents = 'auto';
+          startMarker.disabled = false;
+          startMarker.setAttribute('aria-label', 'Start maze');
+          startMarker.classList.add('pulse');
         }
+
+        container.setAttribute(
+          'aria-label',
+          'Interactive maze. Activate Start to begin.'
+        );
 
         if (endMarker) {
           endMarker.style.pointerEvents = 'auto';
@@ -620,6 +885,7 @@
         positionStartMarker();
         positionEndMarker();
         positionPlayerMarker();
+        moveFogToPlayerMarker();
       }
 
       // ---------------------------------------------------------
@@ -627,12 +893,19 @@
       // ---------------------------------------------------------
 
       function createStartMarker() {
-        startMarker = document.createElement('div');
-        startMarker.className = 'start-marker';
+        startMarker = document.createElement('button');
+        startMarker.type = 'button';
+        startMarker.className = 'start-marker pulse';
         startMarker.textContent = isMobile() ? 'S' : 'START';
+        startMarker.setAttribute('aria-label', 'Start maze');
+        startMarker.setAttribute('aria-describedby', 'maze-instructions');
         container.appendChild(startMarker);
 
         startMarker.addEventListener('click', () => {
+          // A disabled native button normally blocks repeated activation; this
+          // guard also protects the game state if the handler is invoked directly.
+          if (hasStarted && !gameCompleted) return;
+
           if (gameCompleted) {
             resetMaze();
             animateFogToBase();
@@ -641,14 +914,26 @@
           }
 
           hasStarted = true;
+          startMarker.classList.remove('pulse');
+          startMarker.disabled = true;
+          startMarker.setAttribute('aria-label', 'Maze in progress');
+          setInstruction(getMoveInstruction());
 
           if (playerMarker) {
             playerMarker.classList.add('active');
             positionPlayerMarker();
           }
 
-          startMarker.style.pointerEvents = 'none';
           if (endMarker) endMarker.style.pointerEvents = 'none';
+
+          container.tabIndex = 0;
+          container.setAttribute(
+            'aria-label',
+            'Maze game active. Use arrow keys or WASD to move, or drag the orange player marker.'
+          );
+          moveFogToPlayerMarker();
+          container.focus({ preventScroll: true });
+          announceMazeStatus('Maze started. Use arrow keys or WASD to move, or drag the player marker.');
         });
       }
 
@@ -656,12 +941,15 @@
         endMarker = document.createElement('div');
         endMarker.className = 'end-marker';
         endMarker.textContent = isMobile() ? 'E' : 'END';
+        endMarker.setAttribute('role', 'img');
+        endMarker.setAttribute('aria-label', 'Maze exit');
         container.appendChild(endMarker);
       }
 
       function createPlayerMarker() {
         playerMarker = document.createElement('div');
         playerMarker.className = 'player-marker';
+        playerMarker.setAttribute('aria-hidden', 'true');
         container.appendChild(playerMarker);
       }
 
@@ -704,8 +992,8 @@
 
       function getBaseFogRadii() {
         return isMobile()
-          ? { inner: 40, outer: 80 }
-          : { inner: 90, outer: 180 };
+          ? { inner: window.innerWidth / 4, outer: window.innerWidth / 3 }
+          : { inner: window.innerWidth / 8, outer: window.innerWidth / 6 };
       }
 
       function renderFogAt(screenX, screenY) {
@@ -741,6 +1029,23 @@
         lastFogScreenX = screenX;
         lastFogScreenY = screenY;
         renderFogAt(screenX, screenY);
+      }
+
+      function moveFogToPlayerMarker() {
+        if (!playerMarker) return;
+
+        const rect = playerMarker.getBoundingClientRect();
+        applyFog(
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2
+        );
+      }
+
+      function cancelFogAnimation() {
+        if (fogAnimationFrame !== null) {
+          cancelAnimationFrame(fogAnimationFrame);
+          fogAnimationFrame = null;
+        }
       }
 
       function animateFogTo(targetInner, targetOuter) {
@@ -784,10 +1089,7 @@
       }
 
       function resetFogInstantToBase() {
-        if (fogAnimationFrame) {
-          cancelAnimationFrame(fogAnimationFrame);
-          fogAnimationFrame = null;
-        }
+        cancelFogAnimation();
 
         const { inner, outer } = getBaseFogRadii();
         currentInnerRadius = inner;
@@ -809,6 +1111,38 @@
         lastFogScreenX = cx;
         lastFogScreenY = cy;
         renderFogAt(cx, cy);
+      }
+
+      function updateFogAfterResize() {
+        cancelFogAnimation();
+
+        const rect = container.getBoundingClientRect();
+
+        // Preserve the fully revealed state if the viewport changes after
+        // the player has completed the maze.
+        if (gameCompleted) {
+          const maxDistance = Math.hypot(rect.width, rect.height);
+          currentInnerRadius = maxDistance + 20;
+          currentOuterRadius = maxDistance + 40;
+          applyFog(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2
+          );
+          return;
+        }
+
+        const { inner, outer } = getBaseFogRadii();
+        currentInnerRadius = inner;
+        currentOuterRadius = outer;
+
+        if (hasStarted) {
+          moveFogToPlayerMarker();
+        } else {
+          applyFog(
+            rect.left + rect.width / 2,
+            rect.top + rect.height / 2
+          );
+        }
       }
 
       // ---------------------------------------------------------
@@ -872,6 +1206,53 @@
       }
 
       // ---------------------------------------------------------
+      // KEYBOARD CONTROLS
+      // ---------------------------------------------------------
+
+      function handleKeyboardMove(event) {
+        if (!hasStarted || gameCompleted) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+        const activeElement = document.activeElement;
+        const isTyping = activeElement && (
+          activeElement.isContentEditable ||
+          /^(INPUT|TEXTAREA|SELECT)$/.test(activeElement.tagName)
+        );
+        const menuIsOpen = document.querySelector('.site-menu-panel.open');
+        const focusIsInMenu = activeElement?.closest?.('#site-menu');
+        const focusIsInMaze = root.contains(activeElement);
+
+        // Do not hijack arrow keys while the visitor is using navigation,
+        // form controls, or another part of the page. START moves focus into
+        // the maze when the game begins.
+        if (isTyping || menuIsOpen || focusIsInMenu || !focusIsInMaze) return;
+
+        const key = event.key.length === 1
+          ? event.key.toLowerCase()
+          : event.key;
+
+        const directions = {
+          ArrowUp: [0, -1],
+          ArrowDown: [0, 1],
+          ArrowLeft: [-1, 0],
+          ArrowRight: [1, 0],
+          w: [0, -1],
+          s: [0, 1],
+          a: [-1, 0],
+          d: [1, 0]
+        };
+
+        const direction = directions[key];
+        if (!direction) return;
+
+        // Arrow keys should move the maze player, not scroll the page.
+        event.preventDefault();
+        move(direction[0], direction[1], true, true);
+      }
+
+      document.addEventListener('keydown', handleKeyboardMove);
+
+      // ---------------------------------------------------------
       // POINTER / TOUCH EVENTS
       // ---------------------------------------------------------
 
@@ -911,6 +1292,7 @@
       function resizeMaze() {
         const oldW = W;
         const oldH = H;
+        const wasInProgress = hasStarted || gameCompleted;
 
         calculateMazeDimensions();
         calculateCellSize();
@@ -929,8 +1311,17 @@
 
           if (startMarker) {
             startMarker.textContent = isMobile() ? 'S' : 'START';
-            startMarker.style.pointerEvents = 'auto';
+            startMarker.disabled = false;
+            startMarker.setAttribute('aria-label', 'Start maze');
+            startMarker.classList.add('pulse');
           }
+
+          container.tabIndex = -1;
+          container.setAttribute(
+            'aria-label',
+            'Interactive maze. Activate Start to begin.'
+          );
+          setInstruction(getStartInstruction());
 
           if (endMarker) endMarker.style.pointerEvents = 'auto';
           if (playerMarker) playerMarker.classList.remove('active', 'dragging');
@@ -940,17 +1331,37 @@
         positionStartMarker();
         positionEndMarker();
         positionPlayerMarker();
+        updateFogAfterResize();
 
-        const origin = getFogOrigin();
-        lastFogScreenX = origin.x;
-        lastFogScreenY = origin.y;
-        renderFogAt(origin.x, origin.y);
+        // If resizing regenerated the maze while the game had focus, move
+        // focus to the newly available START button so keyboard users can
+        // begin the new layout immediately.
+        if (dimensionsChanged && wasInProgress && startMarker) {
+          startMarker.focus({ preventScroll: true });
+          announceMazeStatus('The maze layout changed and the game was reset. Activate Start to begin again.');
+        }
       }
 
-      window.addEventListener('resize', () => {
+      function scheduleMazeResize() {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(resizeMaze, 100);
-      });
+      }
+
+      // Standard resize and orientation changes.
+      window.addEventListener('resize', scheduleMazeResize);
+      window.addEventListener('orientationchange', scheduleMazeResize);
+
+      // Mobile browser chrome can change the visual viewport without
+      // producing the same layout-viewport measurements everywhere.
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', scheduleMazeResize);
+      }
+
+      // Also react whenever the actual hero wrapper changes size.
+      if ('ResizeObserver' in window) {
+        const mazeResizeObserver = new ResizeObserver(scheduleMazeResize);
+        mazeResizeObserver.observe(wrapper);
+      }
 
       // ---------------------------------------------------------
       // SETUP

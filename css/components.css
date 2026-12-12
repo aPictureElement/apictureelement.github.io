@@ -1,3 +1,7 @@
+:root {
+    --site-header-height: 60px;
+}
+
 /* =========================================================
    SITE MENU
    Fixed banner navigation
@@ -14,7 +18,7 @@
     left: 0;
 
     width: 100%;
-    height: 60px;
+    height: var(--site-header-height, 60px);
 
     box-sizing: border-box;
 
@@ -67,7 +71,7 @@
     right: 24px;
 
     width: auto;
-    height: 60px;
+    height: var(--site-header-height, 60px);
 
     box-sizing: border-box;
 
@@ -299,7 +303,7 @@
     /* Header */
 
     .site-header {
-        height: 60px;
+        height: var(--site-header-height, 60px);
 
         padding: 0 14px;
     }
@@ -376,13 +380,13 @@
     .site-menu-panel.open {
         position: fixed;
 
-        top: 60px;
+        top: var(--site-header-height, 60px);
         right: 0;
         bottom: 0;
         left: 0;
 
         width: 100%;
-        height: calc(100% - 60px);
+        height: calc(100% - var(--site-header-height, 60px));
 
         box-sizing: border-box;
 
@@ -596,3 +600,37 @@
         display: none !important;
     }
 }
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY / VISIBLE FOCUS
+   ========================================================= */
+
+.site-header a:focus-visible,
+.menu-toggle:focus-visible,
+.site-menu-panel a:focus-visible,
+.site-menu-dropdown-toggle:focus-visible,
+.site-footer a:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+}
+
+/* Keep the hamburger focus ring close to its hit area. */
+.menu-toggle:focus-visible {
+    outline-offset: 2px;
+}
+
+/* Respect visitors who prefer reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+    .site-nav-logo svg,
+    .site-menu-link,
+    .site-menu-more,
+    .site-menu-dropdown-toggle,
+    .dropdown-arrow,
+    .site-menu-dropdown-content,
+    .menu-toggle span,
+    .site-footer a {
+        transition: none !important;
+    }
+}
+

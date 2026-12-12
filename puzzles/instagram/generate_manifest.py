@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import random
 
 
 # Folder containing the images
@@ -28,8 +29,8 @@ def generate_manifest():
         and file.suffix.lower() in IMAGE_EXTENSIONS
     ]
 
-    # Sort alphabetically
-    images.sort()
+    # Randomize the order
+    random.shuffle(images)
 
     # Write manifest.json
     with open(MANIFEST_FILE, "w", encoding="utf-8") as file:

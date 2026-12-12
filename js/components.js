@@ -1,40 +1,26 @@
+/* =====================================================
+   SHARED SITE COMPONENTS
+   Loads the shared navigation and footer, then wires up
+   accessible mobile navigation and dropdown behaviour.
+   ===================================================== */
+
 async function loadMenu() {
-
-    const container =
-        document.getElementById("site-menu");
-
-    console.log("In components.j, menu")
-
+    const container = document.getElementById("site-menu");
     if (!container) return;
 
-    const menuURL = new URL(
-        "../components/menu.html",
-        import.meta.url
-    );
+    const menuURL = new URL("../components/menu.html", import.meta.url);
 
     try {
-
-        const response =
-            await fetch(menuURL);
+        const response = await fetch(menuURL);
 
         if (!response.ok) {
-            throw new Error(
-                `Cannot load menu.html: ${response.status}`
-            );
+            throw new Error(`Cannot load menu.html: ${response.status}`);
         }
 
-        container.innerHTML =
-            await response.text();
-
-        initializeMenu();
-
+        container.innerHTML = await response.text();
+        initializeMenu(container);
     } catch (error) {
-
-        console.error(
-            "Menu loading error:",
-            error
-        );
-
+        console.error("Menu loading error:", error);
     }
 }
 
@@ -44,39 +30,21 @@ async function loadMenu() {
    ===================================================== */
 
 async function loadFooter() {
-    console.log("In components.j, footer")
-
-    const container =
-        document.getElementById("site-footer");
-
+    const container = document.getElementById("site-footer");
     if (!container) return;
 
-    const footerURL = new URL(
-        "../components/footer.html",
-        import.meta.url
-    );
+    const footerURL = new URL("../components/footer.html", import.meta.url);
 
     try {
-
-        const response =
-            await fetch(footerURL);
+        const response = await fetch(footerURL);
 
         if (!response.ok) {
-            throw new Error(
-                `Cannot load footer.html: ${response.status}`
-            );
+            throw new Error(`Cannot load footer.html: ${response.status}`);
         }
 
-        container.innerHTML =
-            await response.text();
-
+        container.innerHTML = await response.text();
     } catch (error) {
-
-        console.error(
-            "Footer loading error:",
-            error
-        );
-
+        console.error("Footer loading error:", error);
     }
 }
 
@@ -85,248 +53,251 @@ async function loadFooter() {
    MENU INITIALIZATION
    ===================================================== */
 
-function initializeMenu() {
+function initializeMenu(menuRoot = document) {
+    const toggle = menuRoot.querySelector(".menu-toggle");
+    const menu = menuRoot.querySelector(".site-menu-panel");
 
-    const toggle =
-        document.querySelector(".menu-toggle");
+    if (!menu) return;
 
-    const menu =
-        document.querySelector(".site-menu-panel");
-
-
-    /* =====================================================
-       MOBILE MENU
-       ===================================================== */
-
-    if (toggle && menu) {const mobileMenuQuery = window.matchMedia("(max-width: 640px)");
-
-function syncMenuAccessibility() {
-    const isMobile = mobileMenuQuery.matches;
-    const isOpen = toggle.getAttribute("aria-expanded") === "true";
-
-    menu.setAttribute(
-        "aria-hidden",
-        String(isMobile && !isOpen)
+    const mobileMenuQuery = window.matchMedia("(max-width: 640px)");
+    const dropdowns = Array.from(
+        menu.querySelectorAll(".site-menu-dropdown")
     );
 
-    if (!isMobile) {
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute(
-    "aria-label",
-    isOpen ? "Open menu" : "Close menu"
-);
-
-        menu.classList.remove("open");
-        toggle.classList.remove("active");
+    if (toggle) {
+        toggle.type = "button";
+        toggle.setAttribute("aria-controls", menu.id || "site-menu-panel");
     }
-}
 
-syncMenuAccessibility();
+    /* -----------------------------------------------------
+       DROPDOWN STATE
+       ----------------------------------------------------- */
 
-        toggle.addEventListener("click", () => {
+    function setDropdownState(dropdown, isOpen, { restoreFocus = false } = {}) {
+        const button = dropdown.querySelector(".site-menu-dropdown-toggle");
+        const content = dropdown.querySelector(".site-menu-dropdown-content");
+        if (!button || !content) return;
 
-            const isOpen =
-                toggle.getAttribute(
-                    "aria-expanded"
-                ) === "true";
+        if (!content.id) {
+            content.id = `site-menu-dropdown-${dropdowns.indexOf(dropdown) + 1}`;
+        }
 
+        button.type = "button";
+        button.setAttribute("aria-controls", content.id);
+        button.setAttribute("aria-expanded", String(isOpen));
 
-            toggle.setAttribute(
-                "aria-expanded",
-                String(!isOpen)
-            );
+        content.setAttribute("aria-hidden", String(!isOpen));
 
+        // Remove closed dropdown links from keyboard navigation.
+        content.inert = !isOpen;
 
-            menu.setAttribute(
-                "aria-hidden",
-                String(isOpen)
-            );
+        dropdown.classList.toggle("open", isOpen);
 
+        if (!isOpen && restoreFocus && content.contains(document.activeElement)) {
+            button.focus();
+        }
+    }
 
-            menu.classList.toggle(
-                "open",
-                !isOpen
-            );
-
-
-            toggle.classList.toggle(
-                "active",
-                !isOpen
-            );
-
+    function closeAllDropdowns(except = null, { restoreFocus = false } = {}) {
+        dropdowns.forEach(dropdown => {
+            if (dropdown !== except) {
+                setDropdownState(dropdown, false, { restoreFocus });
+            }
         });
-
     }
 
-
-    /* =====================================================
-       DROPDOWNS
-       ===================================================== */
-
-    const dropdowns =
-        document.querySelectorAll(
-            ".site-menu-dropdown"
-        );
-
-
-    dropdowns.forEach(dropdown => {
-
-        const button =
-            dropdown.querySelector(
-                ".site-menu-dropdown-toggle"
-            );
-
-        const content =
-            dropdown.querySelector(
-                ".site-menu-dropdown-content"
-            );
-
+    dropdowns.forEach((dropdown, index) => {
+        const button = dropdown.querySelector(".site-menu-dropdown-toggle");
+        const content = dropdown.querySelector(".site-menu-dropdown-content");
 
         if (!button || !content) return;
 
+        if (!content.id) {
+            content.id = `site-menu-dropdown-${index + 1}`;
+        }
 
-        button.addEventListener(
-            "click",
-            event => {
+        button.type = "button";
+        button.setAttribute("aria-controls", content.id);
 
-                event.stopPropagation();
+        setDropdownState(dropdown, false);
 
+        // Arrow keys open the dropdown and focus its first or last link.
+        button.addEventListener("keydown", event => {
+            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
 
-                const isOpen =
-                    dropdown.classList.contains(
-                        "open"
-                    );
+            const links = content.querySelectorAll(
+                "a[href], button:not(:disabled), [tabindex]:not([tabindex='-1'])"
+            );
 
+            if (!links.length) return;
 
-                /* Close all other dropdowns */
+            event.preventDefault();
 
-                dropdowns.forEach(other => {
+            closeAllDropdowns(dropdown);
+            setDropdownState(dropdown, true);
 
-                    if (other !== dropdown) {
+            (
+                event.key === "ArrowDown"
+                    ? links[0]
+                    : links[links.length - 1]
+            ).focus();
+        });
 
-                        other.classList.remove(
-                            "open"
-                        );
+        button.addEventListener("click", event => {
+            event.stopPropagation();
 
+            const shouldOpen = !dropdown.classList.contains("open");
 
-                        const otherButton =
-                            other.querySelector(
-                                ".site-menu-dropdown-toggle"
-                            );
-
-
-                        if (otherButton) {
-
-                            otherButton.setAttribute(
-                                "aria-expanded",
-                                "false"
-                            );
-
-                        }
-
-                    }
-
-                });
-
-
-                /* Toggle current dropdown */
-
-                dropdown.classList.toggle(
-                    "open",
-                    !isOpen
-                );
-
-
-                button.setAttribute(
-                    "aria-expanded",
-                    String(!isOpen)
-                );
-
-            }
-        );
-
+            closeAllDropdowns(dropdown);
+            setDropdownState(dropdown, shouldOpen);
+        });
     });
 
 
-    /* =====================================================
-       CLICK OUTSIDE → CLOSE DROPDOWNS
-       ===================================================== */
+    /* -----------------------------------------------------
+       MOBILE MENU STATE
+       ----------------------------------------------------- */
 
-    document.addEventListener(
-        "click",
-        event => {
+    function setMobileMenuOpen(isOpen, { returnFocus = false } = {}) {
+        if (!toggle) return;
 
-            dropdowns.forEach(dropdown => {
+        const shouldOpen = mobileMenuQuery.matches && Boolean(isOpen);
 
-                if (!dropdown.contains(event.target)) {
+        menu.classList.toggle("open", shouldOpen);
+        toggle.classList.toggle("active", shouldOpen);
 
-                    dropdown.classList.remove(
-                        "open"
-                    );
+        toggle.setAttribute("aria-expanded", String(shouldOpen));
 
+        toggle.setAttribute(
+            "aria-label",
+            shouldOpen ? "Close menu" : "Open menu"
+        );
 
-                    const button =
-                        dropdown.querySelector(
-                            ".site-menu-dropdown-toggle"
-                        );
+        // Hide the closed mobile navigation from assistive technology
+        // and remove its contents from keyboard navigation.
+        menu.setAttribute(
+            "aria-hidden",
+            String(mobileMenuQuery.matches && !shouldOpen)
+        );
 
+        menu.inert = mobileMenuQuery.matches && !shouldOpen;
 
-                    if (button) {
-
-                        button.setAttribute(
-                            "aria-expanded",
-                            "false"
-                        );
-
-                    }
-
-                }
-
-            });
-
+        if (!shouldOpen) {
+            closeAllDropdowns(null, { restoreFocus: false });
         }
-    );
 
+        if (returnFocus) toggle.focus();
+    }
 
-    /* =====================================================
-       RESIZE
-       ===================================================== */
+    function syncMenuForViewport() {
+        const hadMenuFocus = menu.contains(document.activeElement);
+        const hadToggleFocus = document.activeElement === toggle;
 
-    window.addEventListener(
-        "resize",
-        () => {
+        closeAllDropdowns();
 
-            /*
-             * Close dropdowns when resizing.
-             */
+        if (mobileMenuQuery.matches) {
+            setMobileMenuOpen(false);
 
-            dropdowns.forEach(dropdown => {
+            if (hadMenuFocus) {
+                toggle?.focus();
+            }
+        } else {
+            // Desktop navigation remains visible.
+            menu.classList.remove("open");
+            menu.setAttribute("aria-hidden", "false");
+            menu.inert = false;
 
-                dropdown.classList.remove(
-                    "open"
+            if (toggle) {
+                toggle.classList.remove("active");
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.setAttribute("aria-label", "Open menu");
+            }
+
+            if (hadToggleFocus) {
+                const firstNavigationControl = menu.querySelector(
+                    ".site-menu-dropdown-toggle, .site-menu-link, a[href]"
                 );
 
+                firstNavigationControl?.focus();
+            }
+        }
+    }
 
-                const button =
-                    dropdown.querySelector(
-                        ".site-menu-dropdown-toggle"
-                    );
+    if (toggle) {
+        toggle.addEventListener("click", () => {
+            const isOpen =
+                toggle.getAttribute("aria-expanded") === "true";
+
+            setMobileMenuOpen(!isOpen);
+        });
+    }
+
+    // Initialise accessible states for the current viewport.
+    syncMenuForViewport();
+
+    if (typeof mobileMenuQuery.addEventListener === "function") {
+        mobileMenuQuery.addEventListener("change", syncMenuForViewport);
+    } else {
+        // Legacy Safari fallback.
+        mobileMenuQuery.addListener(syncMenuForViewport);
+    }
 
 
-                if (button) {
+    /* -----------------------------------------------------
+       CLICK OUTSIDE → CLOSE DROPDOWNS
+       ----------------------------------------------------- */
 
-                    button.setAttribute(
-                        "aria-expanded",
-                        "false"
-                    );
+    document.addEventListener("click", event => {
+        dropdowns.forEach(dropdown => {
+            if (!dropdown.contains(event.target)) {
+                setDropdownState(dropdown, false);
+            }
+        });
+    });
 
-                }
 
+    /* -----------------------------------------------------
+       KEYBOARD DISMISSAL
+       ----------------------------------------------------- */
+
+    document.addEventListener("keydown", event => {
+        if (event.key !== "Escape") return;
+
+        const openDropdown = dropdowns.find(dropdown =>
+            dropdown.classList.contains("open")
+        );
+
+        if (openDropdown) {
+            setDropdownState(openDropdown, false, {
+                restoreFocus: true
             });
 
+            return;
         }
-    );
 
+        if (mobileMenuQuery.matches && menu.classList.contains("open")) {
+            setMobileMenuOpen(false, {
+                returnFocus: true
+            });
+        }
+    });
+
+
+    /* -----------------------------------------------------
+       NAVIGATION LINK ACTIVATION
+       ----------------------------------------------------- */
+
+    menu.addEventListener("click", event => {
+        const link = event.target.closest("a[href]");
+
+        if (!link) return;
+
+        closeAllDropdowns();
+
+        if (mobileMenuQuery.matches) {
+            setMobileMenuOpen(false);
+        }
+    });
 }
 
 

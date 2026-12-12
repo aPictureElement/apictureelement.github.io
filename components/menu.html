@@ -10,10 +10,15 @@
     </a>
 
     <!-- Hamburger -->
-    <button class="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu-panel">
-        <span></span>
-        <span></span>
-        <span></span>
+    <button
+        type="button"
+        class="menu-toggle"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="site-menu-panel">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
     </button>
 
 </header>
@@ -29,12 +34,16 @@
 
         <div class="site-menu-dropdown">
 
-            <button class="site-menu-dropdown-toggle" aria-expanded="false">
+            <button
+                type="button"
+                class="site-menu-dropdown-toggle"
+                aria-expanded="false"
+                aria-controls="projects-submenu">
                 Projects
-                <span class="dropdown-arrow">▾</span>
+                <span class="dropdown-arrow" aria-hidden="true">▾</span>
             </button>
 
-            <div class="site-menu-dropdown-content">
+            <div id="projects-submenu" class="site-menu-dropdown-content">
 
                 <a href="/projects/prime-time/">
                     Prime Time Board Game
@@ -54,12 +63,16 @@
 
         <div class="site-menu-dropdown">
 
-            <button class="site-menu-dropdown-toggle" aria-expanded="false">
+            <button
+                type="button"
+                class="site-menu-dropdown-toggle"
+                aria-expanded="false"
+                aria-controls="puzzles-submenu">
                 Puzzles
-                <span class="dropdown-arrow">▾</span>
+                <span class="dropdown-arrow" aria-hidden="true">▾</span>
             </button>
 
-            <div class="site-menu-dropdown-content">
+            <div id="puzzles-submenu" class="site-menu-dropdown-content">
 
                 <a href="/puzzles/instagram">
                     Instagram Puzzles
